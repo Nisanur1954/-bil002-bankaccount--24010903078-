@@ -1,0 +1,40 @@
+-------------------------------------------------------------------------------
+Test set: tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest
+-------------------------------------------------------------------------------
+Tests run: 11, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 6.690 s <<< FAILURE! -- in tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest
+tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.hesap_dondurulmusBakiyeliHesapKapatilamaz -- Time elapsed: 0.015 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.RuntimeException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.durumGecisKontrolu(AccountServiceBlackBoxTest.java:958)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.hesap_dondurulmusBakiyeliHesapKapatilamaz(AccountServiceBlackBoxTest.java:376)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.hesap_aktifBakiyeliHesapKapatilamaz -- Time elapsed: 0.010 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.RuntimeException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.durumGecisKontrolu(AccountServiceBlackBoxTest.java:958)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.hesap_aktifBakiyeliHesapKapatilamaz(AccountServiceBlackBoxTest.java:348)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.hesap_dondurulmusHesapTekrarDondurulamaz -- Time elapsed: 0.014 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.RuntimeException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.durumGecisKontrolu(AccountServiceBlackBoxTest.java:958)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.hesap_dondurulmusHesapTekrarDondurulamaz(AccountServiceBlackBoxTest.java:355)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

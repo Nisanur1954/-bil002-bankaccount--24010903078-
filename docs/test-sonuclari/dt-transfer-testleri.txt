@@ -1,0 +1,39 @@
+-------------------------------------------------------------------------------
+Test set: tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest
+-------------------------------------------------------------------------------
+Tests run: 14, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 6.814 s <<< FAILURE! -- in tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest
+tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.transfer_hedefDondurulmus_reddedilmeli -- Time elapsed: 0.022 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.RuntimeException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.transferRedKontrolu(AccountServiceBlackBoxTest.java:799)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.transfer_hedefDondurulmus_reddedilmeli(AccountServiceBlackBoxTest.java:367)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.transfer_hedefKapali_reddedilmeli -- Time elapsed: 0.020 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.RuntimeException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.transferRedKontrolu(AccountServiceBlackBoxTest.java:799)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.transfer_hedefKapali_reddedilmeli(AccountServiceBlackBoxTest.java:454)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.transfer_ayniHesap_reddedilmeli -- Time elapsed: 0.015 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.RuntimeException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.transfer_ayniHesap_reddedilmeli(AccountServiceBlackBoxTest.java:379)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

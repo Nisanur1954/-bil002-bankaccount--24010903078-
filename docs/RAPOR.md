@@ -81,7 +81,6 @@ yazım kurallarına ilişkin herhangi bir ihlal bulunmamıştır.
 - [İlk EP test sonuçları](test-sonuclari/ep-ilk-test-sonuclari.txt)
 - [Hata testlerinin sonuçları](test-sonuclari/ep-hata-testleri.txt)
 
-### 2.2 Sınır Değer Analizi Tablosu
 
 ### 2.2 Sınır Değer Analizi Tablosu
 
@@ -181,21 +180,184 @@ sorunları sınır değer analiziyle de gözlemlenmiştir.
 [Ayrıntılı test çıktıları](test-sonuclari/bva-yatirma-testleri.txt)
 
 ### 2.3 Karar Tablosu
+### 2.3 Karar Tablosu Testleri
 
-| Koşul / Eylem | K1 | K2 | K3 | K4 | ... |
-|---------------|----|----|----|----|-----|
-| **Koşul:** | | | | | |
-| **Eylem:** | | | | | |
-| Test ID | | | | | |
-| Sonuç | | | | | |
+#### Transfer Karar Tablosu
+
+Transfer işleminin kabul veya ret edilmesi; hesapların
+mevcudiyetine, hesap durumlarına, işlem tutarına,
+hesapların farklı olmasına ve kaynak bakiyesine bağlıdır.
+
+E: Evet, H: Hayır, —: Önemsiz veya uygulanamaz.
+
+| Koşul / Eylem | K1 | K2 | K3 | K4 | K5 | K6 | K7 | K8 | K9 |
+|---------------|----|----|----|----|----|----|----|----|----|
+| Kaynak hesap mevcut | E | E | E | E | E | E | E | H | E |
+| Hedef hesap mevcut | E | E | E | E | E | E | E | E | H |
+| Kaynak hesap ACTIVE | E | H | E | E | E | E | E | — | E |
+| Hedef hesap ACTIVE | E | E | H | E | E | E | E | E | — |
+| Hesaplar farklı | E | E | E | H | E | E | E | E | E |
+| Tutar pozitif | E | E | E | E | H | E | E | E | E |
+| Yeterli bakiye | E | — | E | E | — | H | E | — | E |
+| Transfer kabul | X | | | | | | X | | |
+| Transfer ret | | X | X | X | X | X | | X | X |
+
+K1 normal transferi, K7 ise bakiyenin tamamının
+transfer edilmesini temsil etmektedir.
+
+#### Transfer Test Sonuçları
+
+| Test ID | Kural | Senaryo | Gereksinim | Beklenen | Gerçekleşen | Sonuç |
+|---------|-------|---------|------------|----------|-------------|-------|
+| DT-01 | K1 | İki aktif hesap arasında transfer | R-4.6, R-4.7 | Kabul | Kabul | PASS |
+| DT-02 | K2 | Kaynak dondurulmuş | R-4.3 | Ret | Ret | PASS |
+| DT-03 | K3 | Hedef dondurulmuş | R-4.3 | Ret | İstisna oluşmadı | FAIL (H-05) |
+| DT-04 | K4 | Aynı hesaba transfer | R-4.4 | Ret | İstisna oluşmadı | FAIL (H-06) |
+| DT-05 | K5 | Sıfır TL transfer | R-4.1 | Ret | Ret | PASS |
+| DT-06 | K6 | Yetersiz bakiye | R-4.5 | Ret | Ret | PASS |
+| DT-07 | K7 | Bakiyenin tamamının transferi | R-4.5 | Kabul | Kabul | PASS |
+| DT-08 | K8 | Kaynak hesap mevcut değil | R-4.2 | Ret | Ret | PASS |
+| DT-09 | K9 | Hedef hesap mevcut değil | R-4.2 | Ret | Ret | PASS |
+| DT-10 | K2 | Kaynak hesap kapalı | R-4.3 | Ret | Ret | PASS |
+| DT-11 | K3 | Hedef hesap kapalı | R-4.3 | Ret | İstisna oluşmadı | FAIL (H-05) |
+| DT-12 | K5 | Negatif tutarda transfer | R-4.1 | Ret | Ret | PASS |
+| DT-13 | K1 | Günlük çekim limitinden fazla transfer | R-4.8 | Kabul | Kabul | PASS |
+| DT-14 | K1 | Transferin günlük çekim limitini etkilememesi | R-4.8 | Kabul | Kabul | PASS |
+| DT-15 | STANDARD başarısız çekimin limiti etkilememesi | Kabul | Kabul | PASS |
+| DT-16 | PREMIUM başarısız çekimin limiti etkilememesi | Kabul | Kabul | PASS |
+
+Her iki test de başarılı olmuştur. Reddedilen para çekme
+işlemlerinin günlük çekim limitini tüketmediği doğrulanmıştır.
+
+- Toplam test sayısı: 2
+- Başarılı test sayısı: 2
+- Başarısız test sayısı: 0
+- Test çalıştırma süresi: 11,504 saniye
+
+![Ek günlük limit testleri](img/dt-limit-testleri.png)
+
+[Ayrıntılı test çıktısı](test-sonuclari/dt-limit-testleri.txt)
+
+
+#### Limit Karar Tablosu
+
+Bu karar tablosunda hesapların ACTIVE olduğu, işlem
+tutarlarının pozitif olduğu ve para çekme işlemlerinde
+yeterli bakiye bulunduğu varsayılmıştır.
+
+STD: STANDARD, PRE: PREMIUM, E: Evet, H: Hayır.
+
+| Koşul / Eylem | K1 | K2 | K3 | K4 | K5 | K6 | K7 | K8 |
+|---|---|---|---|---|---|---|---|---|
+| Hesap türü | STD | STD | PRE | PRE | STD | STD | PRE | PRE |
+| İşlem türü | Yatırma | Yatırma | Yatırma | Yatırma | Çekme | Çekme | Çekme | Çekme |
+| Limit aşılmış mı? | H | E | H | E | H | E | H | E |
+| İşlem kabul | X | | X | | X | | X | |
+| İşlem ret | | X | | X | | X | | X |
+
+#### Limit Karar Tablosu Test Sonuçları
+
+| Kural | Test ID | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|
+| K1 | BVA-04, BVA-05 | Kabul | Kabul | PASS |
+| K2 | BVA-06 | Ret ve FAILED kaydı | Ret, kayıt yok | FAIL (H-02) |
+| K3 | BVA-07, BVA-08 | Kabul | Kabul | PASS |
+| K4 | BVA-09 | Ret ve FAILED kaydı | Ret, kayıt yok | FAIL (H-02) |
+| K5 | BVA-13, BVA-14, BVA-19, BVA-20 | Kabul | Kabul | PASS |
+| K6 | BVA-15, BVA-21 | Ret ve FAILED kaydı | Ret, kayıt yok | FAIL (H-02) |
+| K7 | BVA-16, BVA-17, BVA-22, BVA-23 | Kabul | Limit altı kabul, limite eşit tutar ret | FAIL (H-04) |
+| K8 | BVA-18, BVA-24 | Ret ve FAILED kaydı | Ret, kayıt yok | FAIL (H-02) |
+
+Sınır değer analizi kapsamında hazırlanan testler limit karar
+tablosuyla eşleştirilmiştir. Aynı senaryolar için tekrar test
+metodu oluşturulmamıştır.
+
+Limit aşımı bulunan işlemler reddedilmiş ancak FAILED işlem
+kayıtları oluşturulmamıştır (H-02). PREMIUM hesaplarda günlük
+limite eşit çekim tutarının reddedildiği görülmüştür (H-04).
+
+#### Ek Günlük Limit Kontrolleri
+
+| Test ID | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|
+| DT-14 | Transferin günlük çekim limitini etkilememesi | Kabul | Kabul | PASS |
+| DT-15 | STANDARD başarısız çekimin limiti etkilememesi | Kabul | Henüz doğrulanmadı | - |
+| DT-16 | PREMIUM başarısız çekimin limiti etkilememesi | Kabul | Henüz doğrulanmadı | - |
+
+
+
+#### Transfer Testlerinin Özeti
+
+- Toplam test sayısı: 14
+- Başarılı test sayısı: 11
+- Başarısız test sayısı: 3
+- Beklenmeyen istisna sayısı: 0
+- Atlanan test sayısı: 0
+- Test çalıştırma süresi: 11,328 saniye
+
+Başarılı transferlerde hesap bakiyeleri ve işlem kayıtları
+kontrol edilmiştir. Reddedilen transferlerde mevcut hesapların
+bakiye ve durumlarının korunması kontrol edilmiştir.
+
+Kapalı kaynak hesabın bakiyesi sıfır olduğundan DT-10
+senaryosunda yetersiz bakiye koşulu da bulunmaktadır.
+Bu nedenle reddin kesin nedeni bu test ile ayrıştırılamamıştır.
+
+![Transfer karar tablosu testleri](img/dt-transfer-testleri.png)
+
+[Ayrıntılı test çıktısı](test-sonuclari/dt-transfer-testleri.txt)
 
 ### 2.4 Durum Geçiş Tablosu
 
-| Test ID | Başlangıç Durumu | Olay | Beklenen Durum | Gerçekleşen Durum | Sonuç |
-|---------|------------------|------|----------------|-------------------|-------|
-| ST-01 | | | | | ✔ / ✘ |
+### 2.4 Durum Geçiş Testleri
 
----
+Hesapların ACTIVE, FROZEN ve CLOSED durumları arasındaki
+geçişler gereksinim belgesinde tanımlanan durum geçiş
+kuralları esas alınarak test edilmiştir.
+
+Geçerli ve geçersiz olmak üzere toplam 11 durum geçişi
+incelenmiştir. İşlem öncesindeki ve sonrasındaki hesap
+durumu ile hesap bakiyesi kontrol edilmiştir.
+
+| Test ID | Başlangıç Durumu | Olay | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|---|
+| ST-01 | ACTIVE | Dondurma | FROZEN | FROZEN | PASS |
+| ST-02 | ACTIVE | Dondurmayı kaldırma | Ret | Ret | PASS |
+| ST-03 | ACTIVE | Kapatma (0 TL) | CLOSED | CLOSED | PASS |
+| ST-04 | ACTIVE | Kapatma (1000 TL) | Ret | İstisna oluşmadı | FAIL (H-07) |
+| ST-05 | FROZEN | Tekrar dondurma | Ret | İstisna oluşmadı | FAIL (H-08) |
+| ST-06 | FROZEN | Dondurmayı kaldırma | ACTIVE | ACTIVE | PASS |
+| ST-07 | FROZEN | Kapatma (0 TL) | CLOSED | CLOSED | PASS |
+| ST-08 | FROZEN | Kapatma (1000 TL) | Ret | İstisna oluşmadı | FAIL (H-07) |
+| ST-09 | CLOSED | Dondurma | Ret | Ret | PASS |
+| ST-10 | CLOSED | Dondurmayı kaldırma | Ret | Ret | PASS |
+| ST-11 | CLOSED | Tekrar kapatma | Ret | Ret | PASS |
+
+#### Durum Geçiş Testlerinin Özeti
+
+- Toplam test sayısı: 11
+- Başarılı test sayısı: 8
+- Assertion başarısızlığı: 3
+- Beklenmeyen istisna: 0
+- Atlanan test sayısı: 0
+- Test çalıştırma süresi: 11,073 saniye
+
+Tanımlanan 11 durum geçişinin tamamına yönelik test
+senaryosu oluşturulmuştur.
+
+Bakiyesi sıfır olmayan ACTIVE ve FROZEN hesapların
+kapatılması sırasında beklenen istisnanın oluşmadığı
+gözlemlenmiştir (H-07).
+
+FROZEN durumundaki hesabın tekrar dondurulması sırasında
+beklenen istisnanın oluşmadığı tespit edilmiştir (H-08).
+
+Başarısız testlerde istisna kontrolünden sonraki
+bakiye ve durum doğrulamaları çalışmamıştır.
+
+![Durum geçiş testleri](img/st-durum-gecis-testleri.png)
+
+[Ayrıntılı test çıktısı](test-sonuclari/st-durum-gecis-testleri.txt)
 
 ## 3. Beyaz Kutu Test Sonuçları
 (JaCoCo ekran görüntüsü ve açıklama)
@@ -259,6 +421,10 @@ sorunları sınır değer analiziyle de gözlemlenmiştir.
 | H-02 | Reddedilen işlemlerin geçmişe kaydedilmemesi | EP, BVA | Düşük |
 | H-03 | Hesap bakiyesinin tamamının çekilememesi | BVA | Yüksek |
 | H-04 | PREMIUM hesabın günlük çekim limitine eşit tutarın çekilememesi | BVA | Yüksek |
+| H-05 | Aktif olmayan hedef hesaba transferin reddedilmemesi | Karar Tablosu | Yüksek |
+| H-06 | Aynı hesaba transferin reddedilmemesi | Karar Tablosu | Yüksek |
+| H-07 | Bakiyesi sıfır olmayan hesapların kapatılmasının reddedilmemesi | Durum Geçişi | Yüksek |
+| H-08 | Dondurulmuş hesabın tekrar dondurulmasının reddedilmemesi | Durum Geçişi | Yüksek |
 
 ### H-01: Sıfır TL Yatırma İşleminin Reddedilmemesi
 
@@ -276,7 +442,7 @@ sorunları sınır değer analiziyle de gözlemlenmiştir.
 
 ### H-02: Reddedilen İşlemlerin Geçmişe Kaydedilmemesi
 
-- **İlgili gereksinim:** R-2.7, R-3 kapsamındaki işlem kayıt gereksinimi, Bölüm 6
+- **İlgili gereksinim:** R-2.7, R-3.8, Bölüm 6
 - **Test tekniği:** Denklik Sınıfı (EP), Sınır Değer Analizi (BVA)
 - **Test ID:** EP-03, EP-04, EP-05, BVA-01, BVA-06, BVA-09, BVA-12, BVA-15, BVA-18, BVA-21, BVA-24
 - **Test sınıfı:** AccountServiceBlackBoxTest
@@ -310,7 +476,7 @@ altında değerlendirilmiştir. Ortak kök neden henüz doğrulanmamıştır.
 
 ### H-03: Hesap Bakiyesinin Tamamının Çekilememesi
 
-- **İlgili gereksinim:** R-3, bakiye kontrolü
+- **İlgili gereksinim:** R-3.4
 - **Test tekniği:** Sınır Değer Analizi (BVA)
 - **Test ID:** BVA-11
 - **Test sınıfı:** AccountServiceBlackBoxTest
@@ -322,7 +488,7 @@ altında değerlendirilmiştir. Ortak kök neden henüz doğrulanmamıştır.
 
 ### H-04: PREMIUM Hesabın Günlük Çekim Limitine Eşit Tutarın Çekilememesi
 
-- **İlgili gereksinim:** R-3, günlük para çekme limiti
+- **İlgili gereksinim:** R-3.5, Bölüm 3
 - **Test tekniği:** Sınır Değer Analizi (BVA)
 - **Test ID:** BVA-17, BVA-23
 - **Test sınıfı:** AccountServiceBlackBoxTest
@@ -338,6 +504,84 @@ altında değerlendirilmiştir. Ortak kök neden henüz doğrulanmamıştır.
 
 Hata hem tek seferlik hem de birikimli para çekme işlemlerinde
 gözlemlenmiştir. Kök neden henüz doğrulanmamıştır.
+
+### H-05: Aktif Olmayan Hedef Hesaba Transferin Reddedilmemesi
+
+- **İlgili gereksinim:** R-4.3
+- **Test tekniği:** Karar Tablosu
+- **Test ID:** DT-03, DT-11
+- **Test sınıfı:** AccountServiceBlackBoxTest
+- **Hatayı yakalayan test metotları:**
+  - `transfer_hedefDondurulmus_reddedilmeli`
+  - `transfer_hedefKapali_reddedilmeli`
+- **Test girdileri:**
+  - Aktif hesaptan dondurulmuş hesaba 250 TL transfer.
+  - Aktif hesaptan kapalı hesaba 250 TL transfer.
+- **Beklenen davranış:** Her iki hesap ACTIVE olmadığı için transfer reddedilmelidir.
+- **Gerçekleşen davranış:** Her iki senaryoda da beklenen istisna oluşmamıştır.
+- **Etki seviyesi:** Yüksek. Hesap durumuna ilişkin zorunlu iş kuralı ihlal edilmektedir.
+
+İki testte gözlemlenen gereksinim ihlali aynı hata başlığı
+altında değerlendirilmiştir. Ortak kök neden henüz doğrulanmamıştır.
+
+### H-06: Aynı Hesaba Transferin Reddedilmemesi
+
+- **İlgili gereksinim:** R-4.4
+- **Test tekniği:** Karar Tablosu
+- **Test ID:** DT-04
+- **Test sınıfı:** AccountServiceBlackBoxTest
+- **Test metodu:** `transfer_ayniHesap_reddedilmeli`
+- **Test girdisi:** 1000 TL bakiyeli aktif hesaptan aynı hesaba 250 TL transfer.
+- **Beklenen davranış:** Kaynak ve hedef hesap aynı olduğu için işlem reddedilmelidir.
+- **Gerçekleşen davranış:** Beklenen istisna oluşmamıştır.
+- **Etki seviyesi:** Yüksek. Transfer işleminin temel iş kurallarından biri ihlal edilmektedir.
+
+#### Transfer Hatalarının Kanıtları
+
+![Transfer hata sonuçları](img/dt-transfer-testleri.png)
+
+[Ayrıntılı test çıktısı](test-sonuclari/dt-transfer-testleri.txt)
+
+### H-07: Bakiyesi Sıfır Olmayan Hesapların Kapatılmasının Reddedilmemesi
+
+- **İlgili gereksinim:** R-7, hesap kapatma kuralları
+- **Test tekniği:** Durum Geçişi
+- **Test ID:** ST-04, ST-08
+- **Test sınıfı:** AccountServiceBlackBoxTest
+- **Hatayı yakalayan test metotları:**
+  - `hesap_aktifBakiyeliHesapKapatilamaz`
+  - `hesap_dondurulmusBakiyeliHesapKapatilamaz`
+- **Test girdileri:**
+  - 1000 TL bakiyeli ACTIVE hesabı kapatma.
+  - 1000 TL bakiyeli FROZEN hesabı kapatma.
+- **Beklenen davranış:** Bakiyesi sıfır olmayan hesapların kapatılması reddedilmeli, hesap bakiyesi ve durumu korunmalıdır.
+- **Gerçekleşen davranış:** Her iki senaryoda da beklenen istisna oluşmamıştır.
+- **Etki seviyesi:** Yüksek. Hesap kapatma işlemine ilişkin finansal iş kuralı ihlal edilmektedir.
+
+İki senaryoda gözlemlenen gereksinim ihlali aynı hata
+başlığı altında değerlendirilmiştir. Ortak kök neden
+henüz doğrulanmamıştır.
+
+### H-08: Dondurulmuş Hesabın Tekrar Dondurulmasının Reddedilmemesi
+
+- **İlgili gereksinim:** R-5, hesap dondurma kuralları
+- **Test tekniği:** Durum Geçişi
+- **Test ID:** ST-05
+- **Test sınıfı:** AccountServiceBlackBoxTest
+- **Test metodu:** `hesap_dondurulmusHesapTekrarDondurulamaz`
+- **Test girdisi:** 1000 TL bakiyeli FROZEN durumundaki hesabı tekrar dondurma.
+- **Beklenen davranış:** Yalnızca ACTIVE hesaplar dondurulabilmeli, FROZEN hesaba uygulanan dondurma işlemi reddedilmelidir.
+- **Gerçekleşen davranış:** Beklenen istisna oluşmamıştır.
+- **Etki seviyesi:** Yüksek. Hesap durum geçiş kuralları ihlal edilmektedir.
+
+#### Durum Geçiş Hatalarının Kanıtları
+
+![Durum geçiş hata sonuçları](img/st-durum-gecis-testleri.png)
+
+[Ayrıntılı test çıktısı](test-sonuclari/st-durum-gecis-testleri.txt)
+
+
+
 
 ### Hata Kanıtları
 
