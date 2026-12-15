@@ -1,0 +1,57 @@
+-------------------------------------------------------------------------------
+Test set: tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 7.152 s <<< FAILURE! -- in tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest
+tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.deposit_dondurulmusHesap_reddedilmeli -- Time elapsed: 0.611 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.yatirmaRedKontrolu(AccountServiceBlackBoxTest.java:224)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.deposit_dondurulmusHesap_reddedilmeli(AccountServiceBlackBoxTest.java:105)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.deposit_kapaliHesap_reddedilmeli -- Time elapsed: 0.027 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.yatirmaRedKontrolu(AccountServiceBlackBoxTest.java:224)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.deposit_kapaliHesap_reddedilmeli(AccountServiceBlackBoxTest.java:122)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.deposit_negatifMiktar_reddedilmeli -- Time elapsed: 0.013 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.yatirmaRedKontrolu(AccountServiceBlackBoxTest.java:224)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.deposit_negatifMiktar_reddedilmeli(AccountServiceBlackBoxTest.java:88)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.deposit_sifirMiktar_reddedilmeli -- Time elapsed: 0.016 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.RuntimeException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at tr.edu.sakarya.bil002.blackbox.AccountServiceBlackBoxTest.deposit_sifirMiktar_reddedilmeli(AccountServiceBlackBoxTest.java:68)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
