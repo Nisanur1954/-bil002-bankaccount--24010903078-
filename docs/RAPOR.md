@@ -7,6 +7,8 @@
 
 ---
 
+
+
 ## 1. Statik Test Sonuçları
 
 (SonarQube / Checkstyle bulguları)
@@ -31,6 +33,21 @@ yazım kurallarına ilişkin herhangi bir ihlal bulunmamıştır.
 ![Checkstyle analiz sonucu](img/checkstyle-sonucu.png)
 
 ---
+
+#### Kara Kutu Testleri Sonrası Checkstyle Kontrolü
+
+Kara kutu testlerinin hazırlanmasının ardından Checkstyle
+denetimi tekrar gerçekleştirilmiştir.
+
+- Checkstyle sürümü: 3.4.0 (Maven eklentisi)
+- Tespit edilen kural ihlali: 0
+- Çalıştırma süresi: 1,492 saniye
+- Denetim tarihi: 15.12.2026
+- Sonuç: BUILD SUCCESS
+
+Kara kutu testleri sonrasında gerçekleştirilen Checkstyle
+denetiminde herhangi bir kural ihlali tespit edilmemiştir.
+
 
 ## 2. Kara Kutu Test Vakaları
 
@@ -425,6 +442,9 @@ bakiye ve durum doğrulamaları çalışmamıştır.
 | H-06 | Aynı hesaba transferin reddedilmemesi | Karar Tablosu | Yüksek |
 | H-07 | Bakiyesi sıfır olmayan hesapların kapatılmasının reddedilmemesi | Durum Geçişi | Yüksek |
 | H-08 | Dondurulmuş hesabın tekrar dondurulmasının reddedilmemesi | Durum Geçişi | Yüksek |
+| H-09 | Negatif başlangıç bakiyesinin reddedilmemesi | Beyaz Kutu | Yüksek |
+| H-10 | Para çekme işleminde hesap durumunun kontrol edilmemesi | Beyaz Kutu | Yüksek |
+| H-11 | Faiz hesaplamasında ondalık hassasiyet kaybı | Beyaz Kutu | Yüksek |
 
 ### H-01: Sıfır TL Yatırma İşleminin Reddedilmemesi
 
@@ -580,6 +600,58 @@ henüz doğrulanmamıştır.
 
 [Ayrıntılı test çıktısı](test-sonuclari/st-durum-gecis-testleri.txt)
 
+### H-09: Negatif Başlangıç Bakiyesinin Reddedilmemesi
+
+- **İlgili gereksinim:** R-1.4
+- **Test tekniği:** Beyaz Kutu
+- **Test ID:** WB-05
+- **Test sınıfı:** AccountServiceWhiteBoxTest
+- **Test metodu:** `createAccount_negatifBakiye_reddedilmeli`
+- **Test girdisi:** STANDARD hesap, -100 TL başlangıç bakiyesi.
+- **Beklenen davranış:** Negatif başlangıç bakiyesi reddedilmelidir.
+- **Gerçekleşen davranış:** Beklenen IllegalArgumentException oluşmamıştır.
+- **Kök neden:** createAccount metodunda negatif başlangıç bakiyesi kontrolü bulunmamaktadır.
+- **Etki seviyesi:** Yüksek. Hesap oluşturma işlemine ilişkin finansal iş kuralı ihlal edilmektedir.
+
+### H-10: Para Çekme İşleminde Hesap Durumunun Kontrol Edilmemesi
+
+- **İlgili gereksinim:** R-3.3
+- **Test tekniği:** Beyaz Kutu
+- **Test ID:** WB-10, WB-11
+- **Test sınıfı:** AccountServiceWhiteBoxTest
+- **Hatayı yakalayan test metotları:**
+  - `withdraw_dondurulmusHesap_reddedilmeli`
+  - `withdraw_kapaliHesap_reddedilmeli`
+- **Test girdileri:**
+  - 1000 TL bakiyeli FROZEN hesaptan 100 TL çekme.
+  - 0 TL bakiyeli CLOSED hesaptan 100 TL çekme.
+- **Beklenen davranış:** ACTIVE olmayan hesaplardan para çekme işlemi hesap durumu nedeniyle reddedilmelidir.
+- **Gerçekleşen davranış:** FROZEN hesapta beklenen istisna oluşmamıştır. CLOSED hesapta ise InvalidAccountStateException yerine InsufficientBalanceException oluşmuştur.
+- **Kök neden:** withdraw metodunda hesabın ACTIVE durumda olup olmadığı kontrol edilmemektedir.
+- **Etki seviyesi:** Yüksek. Hesap durumuna ilişkin işlem kısıtlamaları uygulanmamaktadır.
+
+### H-11: Faiz Hesaplamasında Ondalık Hassasiyet Kaybı
+
+- **İlgili gereksinim:** R-8, aylık faiz hesaplama kuralları
+- **Test tekniği:** Beyaz Kutu
+- **Test ID:** WB-13, WB-14
+- **Test sınıfı:** AccountServiceWhiteBoxTest
+- **Hatayı yakalayan test metotları:**
+  - `calculateInterest_standartHesap_dogruFaiz`
+  - `calculateInterest_premiumHesap_dogruFaiz`
+- **Test girdisi:** 1000 TL bakiyeli STANDARD ve PREMIUM hesaplar.
+- **Beklenen davranış:** Faiz tutarı iki ondalık basamak hassasiyetinde hesaplanmalıdır.
+- **Gerçekleşen davranış:**
+  - STANDARD: 1002,50 TL yerine 1002,00 TL.
+  - PREMIUM: 1004,17 TL yerine 1004,00 TL.
+- **Kök neden:** Faiz hesaplamasında tam sayı dönüşümü nedeniyle ondalık kısmın kaybolması.
+- **Etki seviyesi:** Yüksek. Müşteri hesabına eksik faiz uygulanmaktadır.
+
+#### Beyaz Kutu Hata Kanıtları
+
+![Beyaz kutu test sonuçları](img/whitebox-ilk-test-sonuclari.png)
+
+[Ayrıntılı test çıktısı](test-sonuclari/whitebox-ilk-test-sonuclari.txt)
 
 
 

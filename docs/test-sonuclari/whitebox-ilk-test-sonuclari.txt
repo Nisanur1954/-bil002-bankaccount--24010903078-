@@ -1,0 +1,87 @@
+-------------------------------------------------------------------------------
+Test set: tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest
+-------------------------------------------------------------------------------
+Tests run: 22, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 6.094 s <<< FAILURE! -- in tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest
+tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.withdraw_dondurulmusHesap_reddedilmeli -- Time elapsed: 0.018 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected tr.edu.sakarya.bil002.exception.InvalidAccountStateException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.withdraw_dondurulmusHesap_reddedilmeli(AccountServiceWhiteBoxTest.java:131)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.withdraw_kapaliHesap_reddedilmeli -- Time elapsed: 0.012 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <tr.edu.sakarya.bil002.exception.InvalidAccountStateException> but was: <tr.edu.sakarya.bil002.exception.InsufficientBalanceException>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:67)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.withdraw_kapaliHesap_reddedilmeli(AccountServiceWhiteBoxTest.java:146)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: tr.edu.sakarya.bil002.exception.InsufficientBalanceException: Yetersiz bakiye
+	at tr.edu.sakarya.bil002.service.AccountService.ensureSufficientBalance(AccountService.java:201)
+	at tr.edu.sakarya.bil002.service.AccountService.withdraw(AccountService.java:98)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:355)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:379)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720)
+	at tr.edu.sakarya.bil002.service.AccountService$$SpringCGLIB$$0.withdraw(<generated>)
+	at tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.lambda$withdraw_kapaliHesap_reddedilmeli$9(AccountServiceWhiteBoxTest.java:147)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:53)
+	... 6 more
+
+tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.createAccount_negatifBakiye_reddedilmeli -- Time elapsed: 0.007 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.createAccount_negatifBakiye_reddedilmeli(AccountServiceWhiteBoxTest.java:69)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.calculateInterest_standartHesap_dogruFaiz -- Time elapsed: 0.016 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1002.5> but was: <1002.0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:86)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:81)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1014)
+	at tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.hesapKontrolu(AccountServiceWhiteBoxTest.java:294)
+	at tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.faizKontrolu(AccountServiceWhiteBoxTest.java:314)
+	at tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.calculateInterest_standartHesap_dogruFaiz(AccountServiceWhiteBoxTest.java:173)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.calculateInterest_premiumHesap_dogruFaiz -- Time elapsed: 0.016 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1004.17> but was: <1004.0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:86)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:81)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1014)
+	at tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.hesapKontrolu(AccountServiceWhiteBoxTest.java:294)
+	at tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.faizKontrolu(AccountServiceWhiteBoxTest.java:314)
+	at tr.edu.sakarya.bil002.whitebox.AccountServiceWhiteBoxTest.calculateInterest_premiumHesap_dogruFaiz(AccountServiceWhiteBoxTest.java:179)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
