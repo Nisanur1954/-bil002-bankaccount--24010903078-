@@ -807,14 +807,265 @@ Test kapsamı beş arama senaryosuyla sınırlıdır. Türkçeye
 özgü karakterlerin harf dönüşümleri ve boş arama parametresi
 ayrıca test edilmemiştir.
 
-## 5. BDD Senaryoları
-(Feature dosyalarının listesi ve açıklamaları)
+## 5. BDD / Cucumber Senaryoları
 
-| Feature Dosyası | Senaryo Sayısı | Açıklama | Sonuç |
-|-----------------|----------------|----------|-------|
-| | | | |
+### 5.1. Test Yaklaşımı
 
----
+Davranış Odaklı Geliştirme (Behavior Driven Development - BDD)
+kapsamında BankAccount API uygulamasının temel işlevleri,
+kullanıcı davranışlarını temsil eden senaryolarla test edilmiştir.
+
+Test senaryoları Cucumber 7.18.1, Gherkin, JUnit 5 ve
+Spring Boot Test kullanılarak hazırlanmıştır.
+
+Senaryolar, GEREKSINIMLER.md belgesinde tanımlanan iş
+kuralları esas alınarak oluşturulmuştur.
+
+Gherkin senaryolarında aşağıdaki yapı kullanılmıştır:
+
+- Given: İşlemin başlangıç koşulları.
+- When: Kullanıcının gerçekleştirdiği işlem.
+- Then: İşlem sonucunda beklenen davranış.
+- And: Ek koşullar ve doğrulamalar.
+- Scenario Outline: Parametreli test senaryoları.
+- Examples: Parametreli senaryoların test verileri.
+
+Senaryolar Türkçe iş diliyle yazılmış, uygulama koduna ait
+teknik ayrıntılar feature dosyalarına dahil edilmemiştir.
+
+Ödev rehberinin 5.4. bölümüne uygun olarak mevcut örnek
+dosya dışında beş yeni feature dosyası hazırlanmıştır.
+
+### 5.2. Feature Dosyaları ve Sonuçları
+
+| Feature Dosyası | Gereksinim | Senaryo Sayısı | Açıklama | PASS | FAIL / ERROR |
+|---|---|---:|---|---:|---:|
+| hesap_acma.feature | R-1 | 5 | Hesap oluşturma ve giriş doğrulama | 4 | 1 |
+| para_cekme.feature | R-3 | 6 | Para çekme, bakiye ve günlük limitler | 3 | 3 |
+| transfer.feature | R-4 | 6 | Hesaplar arası transfer ve hesap durumları | 3 | 3 |
+| hesap_durumu.feature | R-5, R-6, R-7 | 6 | Dondurma, aktifleştirme ve kapatma | 4 | 2 |
+| faiz.feature | R-8 | 4 | Aylık faiz hesaplama ve hesap durumu | 2 | 2 |
+| **Yeni senaryolar toplamı** | | **27** | | **16** | **11** |
+| ornek_senaryo.feature | R-2 | 2 | Öğretim elemanı tarafından verilen örnek | 2 | 0 |
+| **Genel toplam** | | **29** | | **18** | **11** |
+
+Scenario Outline yapısındaki her Examples satırı ayrı bir
+çalıştırılabilir test senaryosu olarak değerlendirilmiştir.
+
+### 5.3. Adım Tanımları
+
+Feature dosyaları aşağıdaki dizinde bulunmaktadır:
+
+`src/test/resources/features/`
+
+Java adım tanımları aşağıdaki pakette oluşturulmuştur:
+
+`tr.edu.sakarya.bil002.bdd`
+
+| Feature Dosyası | Adım Tanımı Sınıfı |
+|---|---|
+| hesap_acma.feature | HesapAcmaAdimlari.java |
+| para_cekme.feature | ParaCekmeAdimlari.java |
+| transfer.feature | TransferAdimlari.java |
+| hesap_durumu.feature | HesapDurumuAdimlari.java |
+| faiz.feature | FaizAdimlari.java |
+
+Mevcut CucumberRunnerTest ve CucumberSpringConfiguration
+sınıfları kullanılmıştır.
+
+Örnek feature dosyası ve ParaYatirmaAdimlari sınıfı
+korunmuştur.
+
+Her senaryo için bağımsız hesaplar oluşturulmuş ve
+senaryoların birbirlerinin verilerine bağımlı olması
+önlenmeye çalışılmıştır.
+
+Parasal değerlerin karşılaştırılmasında 0.001 tolerans
+kullanılmıştır.
+
+### 5.4. Senaryo Bazında Test Sonuçları
+
+#### 5.4.1. Hesap Açma
+
+| Test ID | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|
+| BDD-01 | STANDARD hesap açma | Hesap oluşturulur | Hesap oluşturuldu | PASS |
+| BDD-02 | PREMIUM hesap açma | Hesap oluşturulur | Hesap oluşturuldu | PASS |
+| BDD-03 | Boş müşteri adı | İşlem reddedilir | İşlem reddedildi | PASS |
+| BDD-04 | Geçersiz hesap türü | İşlem reddedilir | İşlem reddedildi | PASS |
+| BDD-05 | Negatif başlangıç bakiyesi | İşlem reddedilir | Hesap oluşturuldu | FAIL - H-09 |
+
+#### 5.4.2. Para Çekme
+
+| Test ID | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|
+| BDD-06 | Geçerli miktarda para çekme | İşlem başarılı, bakiye azalır | İşlem başarılı | PASS |
+| BDD-07 | Bakiyeden fazla para çekme | İşlem reddedilir | İşlem reddedildi | PASS |
+| BDD-08 | Bakiyenin tamamını çekme | İşlem başarılı, bakiye sıfır olur | Yetersiz bakiye hatası | ERROR - H-03 |
+| BDD-09 | STANDARD günlük limitinde çekim | İşlem başarılı | İşlem başarılı | PASS |
+| BDD-10 | PREMIUM günlük limitinde çekim | İşlem başarılı | Günlük limit aşıldı hatası | ERROR - H-04 |
+| BDD-11 | Dondurulmuş hesaptan çekim | İşlem reddedilir | İşlem başarılı oldu | FAIL - H-10 |
+
+#### 5.4.3. Transfer
+
+| Test ID | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|
+| BDD-12 | İki aktif hesap arasında transfer | Transfer başarılı, bakiyeler güncellenir | Transfer başarılı | PASS |
+| BDD-13 | Yetersiz bakiye ile transfer | İşlem reddedilir | İşlem reddedildi | PASS |
+| BDD-14 | Dondurulmuş kaynak hesaptan transfer | İşlem reddedilir | İşlem reddedildi | PASS |
+| BDD-15 | Dondurulmuş hedef hesaba transfer | İşlem reddedilir | Transfer başarılı oldu | FAIL - H-05 |
+| BDD-16 | Kapalı hedef hesaba transfer | İşlem reddedilir | Transfer başarılı oldu | FAIL - H-05 |
+| BDD-17 | Aynı hesaba transfer | İşlem reddedilir | Transfer başarılı oldu | FAIL - H-06 |
+
+#### 5.4.4. Hesap Durumu
+
+| Test ID | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|
+| BDD-18 | Aktif hesabı dondurma | FROZEN | FROZEN | PASS |
+| BDD-19 | Dondurulmuş hesabı aktifleştirme | ACTIVE | ACTIVE | PASS |
+| BDD-20 | Sıfır bakiyeli hesabı kapatma | CLOSED | CLOSED | PASS |
+| BDD-21 | Bakiyeli hesabı kapatma | İşlem reddedilir | Hesap kapatıldı | FAIL - H-07 |
+| BDD-22 | Dondurulmuş hesabı tekrar dondurma | İşlem reddedilir | İşlem başarılı oldu | FAIL - H-08 |
+| BDD-23 | Kapalı hesabı aktifleştirme | İşlem reddedilir | İşlem reddedildi | PASS |
+
+#### 5.4.5. Faiz Hesaplama
+
+| Test ID | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|
+| BDD-24 | STANDARD hesap aylık faiz | 1002.50 TL | 1002.00 TL | FAIL - H-11 |
+| BDD-25 | PREMIUM hesap aylık faiz | 1004.17 TL | 1004.00 TL | FAIL - H-11 |
+| BDD-26 | Dondurulmuş hesaba faiz | İşlem reddedilir | İşlem reddedildi | PASS |
+| BDD-27 | Kapalı hesaba faiz | İşlem reddedilir | İşlem reddedildi | PASS |
+
+### 5.5. Normal Senaryoların Çalıştırılması
+
+Kasıtlı hataları doğrulayan @hata etiketli senaryolar
+hariç tutularak normal senaryolar çalıştırılmıştır.
+
+Kullanılan Maven komutu:
+
+    mvn -Dtest=CucumberRunnerTest -DexcludedGroups=hata test
+
+Test çıktısı:
+
+    Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+    BUILD SUCCESS
+
+Hazırlanan 16 normal senaryo ve mevcut iki örnek senaryonun
+tamamı başarılı olmuştur.
+
+![Normal BDD test sonuçları](img/bdd-normal-testler.png)
+
+Test çıktısı:
+[bdd-normal-testler.txt](test-sonuclari/bdd-normal-testler.txt)
+
+Cucumber HTML raporu:
+[bdd-normal-rapor.html](test-sonuclari/bdd-normal-rapor.html)
+
+### 5.6. Hata Etiketli Senaryoların Çalıştırılması
+
+Uygulamadaki kasıtlı hataları ortaya çıkaran senaryolar
+@hata etiketiyle işaretlenmiştir.
+
+Kullanılan Maven komutu:
+
+    mvn -Dtest=CucumberRunnerTest -Dgroups=hata test
+
+Test çıktısı:
+
+    Tests run: 11, Failures: 9, Errors: 2, Skipped: 0
+    BUILD FAILURE
+
+Dokuz senaryo assertion başarısızlığı, iki senaryo ise
+başarılı olması gereken işlemlerde uygulamanın exception
+fırlatması nedeniyle başarısız olmuştur.
+
+BDD-08 senaryosunda bakiyenin tamamının çekilmesi sırasında
+yetersiz bakiye hatası alınmıştır.
+
+BDD-10 senaryosunda PREMIUM hesabın günlük çekim limitine
+eşit miktarda para çekilirken limit aşımı hatası alınmıştır.
+
+Bu sonuçlar uygulamanın gereksinimlere aykırı davranışlarından
+kaynaklanmaktadır.
+
+Hata etiketli senaryoların başarısız olması beklenen bir
+sonuçtur. Testlerin başarılı olması için uygulamadaki
+kasıtlı hatalar düzeltilmemiştir.
+
+![Hata etiketli BDD test sonuçları](img/bdd-hata-testleri.png)
+
+Test çıktısı:
+[bdd-hata-testleri.txt](test-sonuclari/bdd-hata-testleri.txt)
+
+Cucumber HTML raporu:
+[bdd-hata-rapor.html](test-sonuclari/bdd-hata-rapor.html)
+
+### 5.7. BDD ile Doğrulanan Hata Bulguları
+
+| Hata No | Açıklama | İlgili BDD Senaryoları |
+|---|---|---|
+| H-03 | Bakiyenin tamamının çekilememesi | BDD-08 |
+| H-04 | PREMIUM günlük limitine eşit çekimin reddedilmesi | BDD-10 |
+| H-05 | Aktif olmayan hedef hesaba transfer yapılabilmesi | BDD-15, BDD-16 |
+| H-06 | Aynı hesaba transfer yapılabilmesi | BDD-17 |
+| H-07 | Bakiyeli hesabın kapatılabilmesi | BDD-21 |
+| H-08 | Dondurulmuş hesabın tekrar dondurulabilmesi | BDD-22 |
+| H-09 | Negatif başlangıç bakiyeli hesap oluşturulabilmesi | BDD-05 |
+| H-10 | Dondurulmuş hesaptan para çekilebilmesi | BDD-11 |
+| H-11 | Aylık faiz hesaplamasında hassasiyet kaybı | BDD-24, BDD-25 |
+
+BDD testleriyle daha önce kara kutu ve beyaz kutu
+teknikleriyle belirlenen dokuz farklı hata bulgusu yeniden
+doğrulanmıştır.
+
+Bu bulgular mevcut hata numaralarıyla ilişkilendirilmiş,
+aynı hatalar için yeni hata numaraları oluşturulmamıştır.
+
+### 5.8. Checkstyle Kontrolü
+
+BDD adım tanımları eklendikten sonra Checkstyle kontrolü
+gerçekleştirilmiştir.
+
+Kullanılan komut:
+
+    mvn checkstyle:check
+
+Sonuç:
+
+    You have 0 Checkstyle violations.
+    BUILD SUCCESS
+
+### 5.9. Genel Değerlendirme
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Yeni feature dosyası | 5 |
+| Yeni Java adım tanımı sınıfı | 5 |
+| Yeni çalıştırılabilir senaryo | 27 |
+| Mevcut örnek senaryo | 2 |
+| Toplam çalıştırılabilir senaryo | 29 |
+| Başarılı senaryo | 18 |
+| Assertion başarısızlığı | 9 |
+| Exception kaynaklı başarısızlık | 2 |
+| Atlanan senaryo | 0 |
+| Yeniden doğrulanan farklı hata bulgusu | 9 |
+| Checkstyle ihlali | 0 |
+
+BDD çalışması kapsamında uygulamanın temel işlevleri
+kullanıcı davranışları üzerinden test edilmiştir.
+
+Normal senaryoların tamamı başarılı olmuş, hata etiketli
+senaryolar ise gereksinimlere aykırı davranışları ortaya
+çıkarmıştır.
+
+Normal ve hata etiketli senaryoların ayrı çalıştırılması
+başarıyla gerçekleştirilmiş ve her iki çalıştırma için
+Cucumber HTML raporları saklanmıştır.
+
+Ödev rehberinin 5.4. bölümünde belirtilen feature dosyası,
+senaryo, adım tanımı ve iş dili gereksinimleri karşılanmıştır.
+
 
 ## 6. Entegrasyon ve API Testleri
 (Postman koleksiyonu özeti)
