@@ -1,7 +1,6 @@
 package tr.edu.sakarya.bil002.service;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Random;
 
@@ -70,20 +69,6 @@ public class AccountService {
                 .orElseThrow(() -> new AccountNotFoundException(accountNumber));
     }
 
-    @Transactional(readOnly = true)
-    public List<Account> getAllAccounts() {
-        return accountRepository.findAll();
-    }
-    @Transactional(readOnly = true)
-    public List<Account> searchAccountsByOwner(String owner) {
-        String searchTerm = owner.toLowerCase(Locale.ROOT);
-
-        return accountRepository.findAll().stream()
-                .filter(account -> account.getOwnerName()
-                        .toLowerCase(Locale.ROOT).contains(searchTerm))
-                .toList();
-    }
-
     @Transactional
     public Account deposit(String accountNumber, Double amount) {
         Account account = getAccount(accountNumber);
@@ -114,6 +99,15 @@ public class AccountService {
         transactionService.record(account, TransactionType.WITHDRAWAL, amount, "Para çekme");
         LOG.info("Para çekildi: hesap={}, tutar={}", accountNumber, amount);
         return account;
+    }
+    @Transactional(readOnly = true)
+    public List<Account> getAllAccounts() {
+        return accountRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Account> searchAccountsByOwner(String owner) {
+        return accountRepository.findByOwnerNameContainingIgnoreCase(owner);
     }
 
     @Transactional
