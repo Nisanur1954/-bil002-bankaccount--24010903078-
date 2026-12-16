@@ -1,6 +1,7 @@
 package tr.edu.sakarya.bil002.service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Random;
 
@@ -18,6 +19,7 @@ import tr.edu.sakarya.bil002.model.AccountStatus;
 import tr.edu.sakarya.bil002.model.Transaction;
 import tr.edu.sakarya.bil002.model.TransactionType;
 import tr.edu.sakarya.bil002.repository.AccountRepository;
+
 
 @Service
 public class AccountService {
@@ -71,6 +73,15 @@ public class AccountService {
     @Transactional(readOnly = true)
     public List<Account> getAllAccounts() {
         return accountRepository.findAll();
+    }
+    @Transactional(readOnly = true)
+    public List<Account> searchAccountsByOwner(String owner) {
+        String searchTerm = owner.toLowerCase(Locale.ROOT);
+
+        return accountRepository.findAll().stream()
+                .filter(account -> account.getOwnerName()
+                        .toLowerCase(Locale.ROOT).contains(searchTerm))
+                .toList();
     }
 
     @Transactional

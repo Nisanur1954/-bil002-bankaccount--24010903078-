@@ -1,5 +1,4 @@
 package tr.edu.sakarya.bil002.controller;
-
 import java.util.List;
 
 import jakarta.validation.Valid;
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import tr.edu.sakarya.bil002.dto.AccountCreateRequest;
@@ -20,6 +20,7 @@ import tr.edu.sakarya.bil002.dto.WithdrawRequest;
 import tr.edu.sakarya.bil002.model.Account;
 import tr.edu.sakarya.bil002.model.Transaction;
 import tr.edu.sakarya.bil002.service.AccountService;
+
 
 @RestController
 @RequestMapping(value = "/api/accounts", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -39,8 +40,14 @@ public class AccountController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Account>> getAllAccounts() {
-        return ResponseEntity.ok(accountService.getAllAccounts());
+    public ResponseEntity<List<Account>> getAllAccounts(
+            @RequestParam(value = "owner", required = false) String owner) {
+
+        if (owner == null) {
+            return ResponseEntity.ok(accountService.getAllAccounts());
+        }
+
+        return ResponseEntity.ok(accountService.searchAccountsByOwner(owner));
     }
 
     @GetMapping("/{accountNumber}")
