@@ -1067,14 +1067,404 @@ Cucumber HTML raporları saklanmıştır.
 senaryo, adım tanımı ve iş dili gereksinimleri karşılanmıştır.
 
 
-## 6. Entegrasyon ve API Testleri
-(Postman koleksiyonu özeti)
+## 6. API / Entegrasyon Testleri
 
-| Test ID | Metot | Endpoint | Beklenen Kod | Gerçekleşen Kod | Sonuç |
-|---------|-------|----------|--------------|-----------------|-------|
-| API-01 | | | | | ✔ / ✘ |
+### 6.1. Test Yaklaşımı
 
----
+BankAccount API uygulamasının HTTP katmanından veritabanına
+kadar olan işleyişi entegrasyon testleriyle doğrulanmıştır.
+
+Testlerde Spring Boot Test, JUnit 5 ve MockMvc kullanılmıştır.
+Gerçek uygulama bağlamı, servis katmanı ve test veritabanı
+üzerinden HTTP istekleri gerçekleştirilmiştir.
+
+Test senaryoları API.md ve GEREKSINIMLER.md belgelerinde
+tanımlanan endpoint, iş kuralı ve HTTP durum kodları esas
+alınarak hazırlanmıştır.
+
+Entegrasyon testleri kapsamında aşağıdaki kontroller
+gerçekleştirilmiştir:
+
+- HTTP durum kodlarının doğrulanması.
+- Başarılı isteklerde JSON yanıtlarının doğrulanması.
+- Hesap bilgilerinin ve bakiyelerin kontrol edilmesi.
+- Hesap durum geçişlerinin doğrulanması.
+- Hatalı isteklerin reddedilmesinin kontrol edilmesi.
+- Transfer işlemlerinde kaynak ve hedef hesapların kontrolü.
+- İşlem geçmişinin doğrulanması.
+- Hata yanıtlarının JSON yapısının kontrol edilmesi.
+
+### 6.2. Test Sınıfları
+
+Test sınıfları aşağıdaki paket içerisinde bulunmaktadır:
+
+`tr.edu.sakarya.bil002.integration`
+
+| Test Sınıfı | Normal Test | Hata Etiketli Test | Toplam |
+|---|---:|---:|---:|
+| AccountControllerIntegrationTest.java | 33 | 10 | 43 |
+| TransactionControllerIntegrationTest.java | 8 | 3 | 11 |
+| **Toplam** | **41** | **13** | **54** |
+
+Öğretim elemanı tarafından sağlanan
+AccountControllerIntegrationTest sınıfındaki TODO testleri
+tamamlanmış ve yeni test metotları eklenmiştir.
+
+TransactionControllerIntegrationTest sınıfı transfer ve
+alternatif işlem geçmişi endpoint'lerinin test edilmesi
+amacıyla oluşturulmuştur.
+
+### 6.3. HTTP Durum Kodları
+
+GEREKSINIMLER.md belgesinin 7. bölümünde tanımlanan
+HTTP durum kodları testlerin beklenen sonuçları olarak
+kullanılmıştır.
+
+| HTTP Kodu | Açıklama |
+|---|---|
+| 200 OK | Başarılı işlem |
+| 201 Created | Başarılı hesap oluşturma |
+| 400 Bad Request | Geçersiz girdi |
+| 404 Not Found | Hesap bulunamadı |
+| 409 Conflict | Hesap durumu işleme uygun değil |
+| 422 Unprocessable Entity | Yetersiz bakiye veya limit aşımı |
+| 500 Internal Server Error | Beklenmeyen sunucu hatası |
+
+Hata yanıtlarında timestamp, status, error, message ve
+path alanlarının kontrol edilmesi amaçlanmıştır.
+
+Beklenmeyen sunucu hatalarını temsil eden HTTP 500 kodu
+gereksinim belgesinde tanımlanmıştır. Ancak mevcut
+entegrasyon senaryolarında yapay bir sunucu arızası
+oluşturulmamıştır.
+
+### 6.4. Entegrasyon Test Senaryoları ve Sonuçları
+
+#### 6.4.1. Hesap Oluşturma ve Sorgulama
+
+| Test ID | Metot | Endpoint | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|---|---|
+| API-01 | POST | /api/accounts | STANDARD hesap oluşturma | 201 | 201 | PASS |
+| API-02 | POST | /api/accounts | PREMIUM hesap oluşturma | 201 | 201 | PASS |
+| API-03 | POST | /api/accounts | Boş müşteri adı | 400 | 400 | PASS |
+| API-04 | POST | /api/accounts | Geçersiz hesap türü | 400 | 400 | PASS |
+| API-05 | POST | /api/accounts | Negatif başlangıç bakiyesi | 400 | 201 | FAIL - H-09 |
+| API-06 | POST | /api/accounts | Bozuk JSON | 400 | 400 | PASS |
+| API-07 | GET | /api/accounts | Hesapları listeleme | 200 | 200 | PASS |
+| API-08 | GET | /api/accounts?owner=... | Hesap sahibine göre filtreleme | 200 | 200 | PASS |
+| API-09 | GET | /api/accounts/{no} | Mevcut hesabı sorgulama | 200 | 200 | PASS |
+| API-10 | GET | /api/accounts/{no} | Bulunmayan hesabı sorgulama | 404 | 200 | FAIL - H-13 |
+
+Hesap listeleme endpoint'i için API.md belgesinde özel
+bir hata durumu tanımlanmamıştır. Bu nedenle belgede
+bulunmayan bir iş kuralı oluşturulmamıştır.
+
+API-08 senaryosu TDD kapsamında geliştirilen hesap sahibi
+arama özelliğinin entegrasyon düzeyinde doğrulanmasını
+sağlamaktadır.
+
+#### 6.4.2. Para Yatırma
+
+| Test ID | Metot | Endpoint | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|---|---|
+| API-11 | POST | /api/accounts/{no}/deposit | Geçerli miktarda yatırma | 200 | 200 | PASS |
+| API-12 | POST | /api/accounts/{no}/deposit | Negatif miktarda yatırma | 400 | 400 | PASS |
+| API-13 | POST | /api/accounts/{no}/deposit | Sıfır TL yatırma | 400 | 200 | FAIL - H-01 |
+| API-14 | POST | /api/accounts/{no}/deposit | Amount alanı eksik | 400 | 400 | PASS |
+| API-15 | POST | /api/accounts/{no}/deposit | Bulunmayan hesaba yatırma | 404 | 404 | PASS |
+| API-16 | POST | /api/accounts/{no}/deposit | Dondurulmuş hesaba yatırma | 409 | 409 | PASS |
+| API-17 | POST | /api/accounts/{no}/deposit | Yatırma limitini aşma | 422 | 422 | PASS |
+
+#### 6.4.3. Para Çekme
+
+| Test ID | Metot | Endpoint | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|---|---|
+| API-18 | POST | /api/accounts/{no}/withdraw | Geçerli miktarda çekme | 200 | 200 | PASS |
+| API-19 | POST | /api/accounts/{no}/withdraw | Negatif miktarda çekme | 400 | 400 | PASS |
+| API-20 | POST | /api/accounts/{no}/withdraw | Bulunmayan hesaptan çekme | 404 | 404 | PASS |
+| API-21 | POST | /api/accounts/{no}/withdraw | Dondurulmuş hesaptan çekme | 409 | 200 | FAIL - H-10 |
+| API-22 | POST | /api/accounts/{no}/withdraw | Kapalı hesaptan çekme | 409 | 422 | FAIL - H-10 |
+| API-23 | POST | /api/accounts/{no}/withdraw | Yetersiz bakiye | 422 | 422 | PASS |
+| API-24 | POST | /api/accounts/{no}/withdraw | Günlük limit aşımı | 422 | 422 | PASS |
+| API-25 | POST | /api/accounts/{no}/withdraw | Bakiyenin tamamını çekme | 200 | 422 | FAIL - H-03 |
+| API-26 | POST | /api/accounts/{no}/withdraw | PREMIUM günlük limitine eşit çekme | 200 | 422 | FAIL - H-04 |
+
+#### 6.4.4. Hesap Durumu İşlemleri
+
+| Test ID | Metot | Endpoint | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|---|---|
+| API-27 | POST | /api/accounts/{no}/freeze | Aktif hesabı dondurma | 200 | 200 | PASS |
+| API-28 | POST | /api/accounts/{no}/freeze | Bulunmayan hesabı dondurma | 404 | 404 | PASS |
+| API-29 | POST | /api/accounts/{no}/freeze | Dondurulmuş hesabı tekrar dondurma | 409 | 200 | FAIL - H-08 |
+| API-30 | POST | /api/accounts/{no}/unfreeze | Dondurulmuş hesabı aktifleştirme | 200 | 200 | PASS |
+| API-31 | POST | /api/accounts/{no}/unfreeze | Bulunmayan hesabı aktifleştirme | 404 | 404 | PASS |
+| API-32 | POST | /api/accounts/{no}/unfreeze | Aktif hesabı tekrar aktifleştirme | 409 | 409 | PASS |
+| API-33 | POST | /api/accounts/{no}/close | Sıfır bakiyeli hesabı kapatma | 200 | 200 | PASS |
+| API-34 | POST | /api/accounts/{no}/close | Bulunmayan hesabı kapatma | 404 | 404 | PASS |
+| API-35 | POST | /api/accounts/{no}/close | Bakiyeli hesabı kapatma | 409 | 200 | FAIL - H-07 |
+| API-36 | POST | /api/accounts/{no}/close | Kapalı hesabı tekrar kapatma | 409 | 409 | PASS |
+
+#### 6.4.5. Faiz Hesaplama
+
+| Test ID | Metot | Endpoint | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|---|---|
+| API-37 | POST | /api/accounts/{no}/interest | STANDARD hesapta faiz | 200, 1203 TL | 200, 1203 TL | PASS |
+| API-38 | POST | /api/accounts/{no}/interest | Kuruş hassasiyetinde faiz | 200, 1002.50 TL | 200, 1002.00 TL | FAIL - H-11 |
+| API-39 | POST | /api/accounts/{no}/interest | Bulunmayan hesaba faiz | 404 | 404 | PASS |
+| API-40 | POST | /api/accounts/{no}/interest | Dondurulmuş hesaba faiz | 409 | 409 | PASS |
+
+API-38 senaryosunda HTTP durum kodu doğru olmasına rağmen
+JSON yanıtındaki balance alanı beklenen parasal değeri
+sağlamamıştır.
+
+Bu durum yalnızca HTTP durum kodunun kontrol edilmesinin
+iş kurallarının doğrulanması için yeterli olmadığını
+göstermektedir.
+
+#### 6.4.6. Transfer İşlemleri
+
+| Test ID | Metot | Endpoint | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|---|---|
+| API-41 | POST | /api/transactions/transfer | İki aktif hesap arasında transfer | 200 | 200 | PASS |
+| API-42 | POST | /api/transactions/transfer | Negatif tutarlı transfer | 400 | 400 | PASS |
+| API-43 | POST | /api/transactions/transfer | Aynı hesaba transfer | 400 | 200 | FAIL - H-06 |
+| API-44 | POST | /api/transactions/transfer | Eksik hedef hesap alanı | 400 | 400 | PASS |
+| API-45 | POST | /api/transactions/transfer | Bulunmayan hedef hesaba transfer | 404 | 404 | PASS |
+| API-46 | POST | /api/transactions/transfer | Dondurulmuş kaynak hesaptan transfer | 409 | 409 | PASS |
+| API-47 | POST | /api/transactions/transfer | Dondurulmuş hedef hesaba transfer | 409 | 200 | FAIL - H-05 |
+| API-48 | POST | /api/transactions/transfer | Kapalı hedef hesaba transfer | 409 | 200 | FAIL - H-05 |
+| API-49 | POST | /api/transactions/transfer | Yetersiz bakiye ile transfer | 422 | 422 | PASS |
+
+#### 6.4.7. İşlem Geçmişi
+
+| Test ID | Metot | Endpoint | Senaryo | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|---|---|
+| API-50 | GET | /api/accounts/{no}/transactions | Mevcut işlem geçmişi | 200 | 200 | PASS |
+| API-51 | GET | /api/accounts/{no}/transactions | İşlemsiz hesabın boş geçmişi | 200 | 200 | PASS |
+| API-52 | GET | /api/accounts/{no}/transactions | Bulunmayan hesabın geçmişi | 404 | 404 | PASS |
+| API-53 | GET | /api/transactions/{no} | Alternatif geçmiş sorgulama | 200 | 200 | PASS |
+| API-54 | GET | /api/transactions/{no} | Bulunmayan hesabın alternatif geçmişi | 404 | 404 | PASS |
+
+### 6.5. Normal Entegrasyon Testlerinin Çalıştırılması
+
+Hata etiketli testler hariç tutularak aşağıdaki Maven
+komutu çalıştırılmıştır:
+
+    mvn -Dtest=AccountControllerIntegrationTest,TransactionControllerIntegrationTest -DexcludedGroups=hata test
+
+Test sonucu:
+
+    Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
+    BUILD SUCCESS
+    Total time: 11.740 s
+
+Normal entegrasyon testlerinin tamamı başarılı olmuştur.
+
+![Normal entegrasyon test sonuçları](img/api-normal-testler.png)
+
+Test çıktısı:
+[api-normal-testler.txt](test-sonuclari/api-normal-testler.txt)
+
+### 6.6. Hata Etiketli Entegrasyon Testlerinin Çalıştırılması
+
+Gereksinimlere aykırı uygulama davranışlarını ortaya
+çıkaran testler @Tag("hata") ile işaretlenmiştir.
+
+Kullanılan Maven komutu:
+
+    mvn -Dtest=AccountControllerIntegrationTest,TransactionControllerIntegrationTest -Dgroups=hata test
+
+Test sonucu:
+
+    Tests run: 13, Failures: 13, Errors: 0, Skipped: 0
+    BUILD FAILURE
+    Total time: 10.005 s
+
+Hata etiketli testlerin tamamı beklenen ve gerçekleşen
+sonuçlar arasındaki farklılık nedeniyle başarısız olmuştur.
+
+Başarısızlıkların 12'si HTTP durum kodu uyuşmazlığından,
+biri ise JSON yanıtındaki bakiye değerinin hatalı
+olmasından kaynaklanmıştır.
+
+Bu çalıştırmadaki BUILD FAILURE sonucu beklenen bir
+durumdur. Uygulamadaki kasıtlı hatalar düzeltilmemiştir.
+
+![Hata etiketli entegrasyon test sonuçları](img/api-hata-testleri.png)
+
+Test çıktısı:
+[api-hata-testleri.txt](test-sonuclari/api-hata-testleri.txt)
+
+### 6.7. Entegrasyon Testleriyle Doğrulanan Hatalar
+
+| Hata No | Açıklama | İlgili API Testleri |
+|---|---|---|
+| H-01 | Sıfır TL yatırma işleminin kabul edilmesi | API-13 |
+| H-03 | Bakiyenin tamamının çekilememesi | API-25 |
+| H-04 | PREMIUM günlük limitine eşit çekimin reddedilmesi | API-26 |
+| H-05 | Aktif olmayan hedef hesaba transfer yapılabilmesi | API-47, API-48 |
+| H-06 | Aynı hesaba transfer yapılabilmesi | API-43 |
+| H-07 | Bakiyeli hesabın kapatılabilmesi | API-35 |
+| H-08 | Dondurulmuş hesabın tekrar dondurulabilmesi | API-29 |
+| H-09 | Negatif başlangıç bakiyeli hesap oluşturulabilmesi | API-05 |
+| H-10 | Para çekme işlemlerinde hesap durumu kontrolünün hatalı olması | API-21, API-22 |
+| H-11 | Faiz hesaplamasında hassasiyet kaybı | API-38 |
+| H-13 | Bulunmayan hesap sorgusunda HTTP 200 dönülmesi | API-10 |
+
+Entegrasyon testleriyle daha önce belirlenen 10 farklı
+hata yeniden doğrulanmış ve HTTP katmanına özgü bir
+yeni hata tespit edilmiştir.
+
+Yeni hata H-13 olarak numaralandırılmıştır.
+
+Toplam benzersiz hata bulgusu sayısı 13'e yükselmiştir.
+
+### 6.8. Checkstyle Kontrolü
+
+Entegrasyon testleri tamamlandıktan sonra aşağıdaki
+komut çalıştırılmıştır:
+
+    mvn checkstyle:check
+
+Sonuç:
+
+    You have 0 Checkstyle violations.
+    BUILD SUCCESS
+
+Checkstyle kontrolü 17.12.2026 tarihinde başarıyla
+tamamlanmıştır.
+
+### 6.9. MockMvc Testlerinin Genel Değerlendirmesi
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Temel API endpoint sayısı | 12 |
+| Entegrasyon test sınıfı | 2 |
+| Toplam entegrasyon testi | 54 |
+| Başarılı normal test | 41 |
+| Hata etiketli başarısız test | 13 |
+| Beklenmeyen test hatası | 0 |
+| Atlanan test | 0 |
+| Yeniden doğrulanan farklı hata | 10 |
+| Yeni hata bulgusu | 1 |
+| Checkstyle ihlali | 0 |
+
+MockMvc entegrasyon testleriyle uygulamanın HTTP
+katmanındaki davranışları doğrulanmıştır.
+
+Normal testlerin tamamı başarılı olmuş, hata etiketli
+testler ise gereksinimlere aykırı uygulama davranışlarını
+ortaya çıkarmıştır.
+
+Özellikle bulunmayan hesap sorgusunda HTTP 404 yerine
+HTTP 200 döndürülmesi, servis katmanı testlerinin yanı
+sıra HTTP katmanının da bağımsız olarak doğrulanmasının
+önemini göstermiştir.
+
+
+
+### 6.10. Postman API Testleri
+
+Postman Collection v2.1 standardına uygun bir API test koleksiyonu hazırlanmıştır. Koleksiyon, BankAccount API uygulamasının 12 temel endpoint'ini ve TDD kapsamında geliştirilen hesap sahibi filtreleme özelliğini kapsamaktadır.
+
+Koleksiyon dosyası: [bankaccount.postman_collection.json](postman/bankaccount.postman_collection.json)
+
+#### 6.10.1. Koleksiyon Yapısı
+
+| Klasör | HTTP İstek Sayısı |
+|---|---:|
+| Hesap Oluşturma ve Sorgulama | 10 |
+| Para Yatırma | 11 |
+| Para Çekme | 12 |
+| Hesap Durumu İşlemleri | 13 |
+| Faiz Hesaplama | 9 |
+| Transfer İşlemleri | 16 |
+| İşlem Geçmişi | 9 |
+| Bilinen Hataların Doğrulanması | 47 |
+| **Toplam** | **127** |
+
+#### 6.10.2. Test Yöntemi
+
+- HTTP istekleri Postman Collection Runner aracılığıyla çalıştırılmıştır.
+- HTTP durum kodları ve JSON yanıtları pm.test() assertion'ları ile doğrulanmıştır.
+- Hesap numaraları dinamik olarak oluşturulmuş ve ortam değişkenlerine kaydedilmiştir.
+- Parasal karşılaştırmalarda 0.001 tolerans kullanılmıştır.
+- Başarılı işlemler, geçersiz girdiler, sınır değerleri ve bilinen uygulama hataları test edilmiştir.
+- Normal testler ile bilinen hata testleri ayrı çalıştırılmıştır.
+- Yerel ve canlı sunucu için ayrı environment tanımlanmıştır.
+- Her çalıştırmada iterasyon sayısı 1 olarak belirlenmiştir.
+
+#### 6.10.3. Yerel ve Canlı Sunucu Test Sonuçları
+
+| Ölçüt | Yerel Normal | Yerel Hata | Canlı Normal | Canlı Hata |
+|---|---:|---:|---:|---:|
+| HTTP isteği | 80 | 47 | 80 | 47 |
+| Toplam assertion | 177 | 109 | 177 | 109 |
+| Başarılı assertion | 177 | 76 | 176 | 76 |
+| Başarısız assertion | 0 | 33 | 1 | 33 |
+| Atlanan assertion | 0 | 0 | 0 | 0 |
+| Çalıştırma hatası | 0 | 0 | 0 | 0 |
+| Toplam süre (sn) | 5.910 | 2.642 | 14.852 | 6.851 |
+
+Her iki ortamda toplam 254 HTTP isteği ve 572 assertion çalıştırılmıştır. Assertion'ların 505'i başarılı, 67'si başarısız olmuştur. Hiçbir çalıştırma hatası meydana gelmemiştir.
+
+#### 6.10.4. Yerel Ortam Sonuçları
+
+Yerel ortamda normal testler kapsamında çalıştırılan 177 assertion'ın tamamı başarılı olmuştur. Başarı oranı %100 olarak hesaplanmıştır.
+
+![Postman yerel normal test sonuçları](img/postman-normal-testler.png)
+
+Bilinen hata senaryolarında 109 assertion'ın 76'sı başarılı, 33'ü başarısız olmuştur. Bu senaryolarda assertion'lar uygulamanın mevcut davranışına göre değil, gereksinim belgesinde tanımlanan doğru davranışa göre hazırlanmıştır.
+
+![Postman yerel hata testleri](img/postman-hata-testleri.png)
+
+#### 6.10.5. Canlı Sunucu Sonuçları
+
+Öğretim elemanı tarafından sağlanan canlı servis laboratuvarında aynı Postman koleksiyonu kullanılarak testler gerçekleştirilmiştir.
+
+
+Normal testlerde 177 assertion'ın 176'sı başarılı olmuştur. Başarı oranı %99,44 olarak hesaplanmıştır.
+
+![Postman canlı normal test sonuçları](img/postman-canli-normal-testler.png)
+
+Bilinen hata testlerinde 109 assertion'ın 76'sı başarılı, 33'ü başarısız olmuştur. Yerel ve canlı ortamda bilinen hata testlerinin toplam assertion sonuçları aynı çıkmıştır.
+
+H-03 ve H-04 hata bulgularının canlı ortamda da tekrarlandığı gözlemlenmiştir.
+
+![Postman canlı hata testleri](img/postman-canli-hata-testleri.png)
+
+#### 6.10.6. TDD Özelliğinin Ortamlar Arasındaki Farkı
+
+| Özellik | Açıklama |
+|---|---|
+| Test ID | POSTMAN-10 |
+| Endpoint | GET /api/accounts?owner=... |
+| Beklenen HTTP kodu | 200 |
+| Gerçekleşen HTTP kodu | 200 |
+| Beklenen davranış | Hesap sahibi filtresine uyan hesabın dönmesi |
+| Gerçekleşen davranış | Filtreye uymayan hesapların da dönmesi |
+| Yerel ortam sonucu | PASSED |
+| Canlı ortam sonucu | FAILED |
+
+Hesap sahibi filtreleme özelliği, proje kapsamında TDD yöntemiyle yerel uygulamaya eklenmiştir. Canlı sunucuda yapılan testte filtreleme davranışının gerçekleşmediği görülmüştür.
+
+Bu durumun yerel ve canlı uygulamalar arasındaki özellik farklılığından kaynaklandığı değerlendirilmektedir. Canlı sunucunun kaynak koduna erişilmediği için kesin kök neden doğrulanamamıştır.
+
+Bu farklılık yeni bir uygulama hatası olarak sınıflandırılmamıştır.
+
+![Postman TDD ortam farklılığı](img/postman-canli-tdd-farki.png)
+
+#### 6.10.7. Genel Değerlendirme ve Sınırlılıklar
+
+Postman testleri ile uygulamanın HTTP durum kodları, JSON yanıtları, hesap durumları, bakiye değişimleri ve işlem geçmişi kontrolleri gerçekleştirilmiştir.
+
+Başarısız assertion sayısı benzersiz yazılım hatası sayısını ifade etmemektedir. Bir uygulama hatası birden fazla assertion'ın başarısız olmasına neden olabilmektedir.
+
+Postman'ın kullanılan ücretsiz sürümünde çalıştırma sonuçlarının JSON olarak dışa aktarılması ücretli üyelik gerektirdiğinden test sonuçları ekran görüntüleriyle belgelenmiştir. Başarısız assertion'ların tamamı yerel ve canlı ortam arasında tek tek karşılaştırılamamıştır.
+
+Canlı sunucuya ait özel erişim bilgileri güvenlik nedeniyle proje deposuna eklenmemiştir.
+
+
 
 ## 7. Performans Testi Sonuçları
 (JMeter raporu özeti, grafik)
@@ -1093,26 +1483,31 @@ senaryo, adım tanımı ve iş dili gereksinimleri karşılanmıştır.
 
 | Hata No | Açıklama | Hangi Teknikle Bulundu | Etki Seviyesi |
 |---|---|---|---|
-| H-01 | Sıfır TL yatırma işleminin reddedilmemesi | EP, BVA | Orta |
-| H-02 | Reddedilen işlemlerin geçmişe kaydedilmemesi | EP, BVA, Karar Tablosu | Düşük |
-| H-03 | Bakiyenin tamamının çekilememesi | BVA, Karar Tablosu | Orta |
-| H-04 | PREMIUM günlük çekim limitinin yanlış uygulanması | BVA | Orta |
-| H-05 | Aktif olmayan hedef hesaba transfer yapılabilmesi | Karar Tablosu | Yüksek |
-| H-06 | Aynı hesaba transfer yapılabilmesi | Karar Tablosu | Yüksek |
-| H-07 | Bakiyesi bulunan hesabın kapatılabilmesi | Durum Geçişi | Yüksek |
-| H-08 | Dondurulmuş hesabın tekrar dondurulabilmesi | Durum Geçişi | Yüksek |
-| H-09 | Negatif başlangıç bakiyesinin reddedilmemesi | Beyaz Kutu | Yüksek |
-| H-10 | Para çekme işleminde hesap durumunun kontrol edilmemesi | Beyaz Kutu | Yüksek |
-| H-11 | Faiz hesaplamasında ondalık hassasiyet kaybı | Beyaz Kutu | Kritik |
-| H-12 | Önceki günün çekimlerinin günlük limite dahil edilmesi | Beyaz Kutu | Orta |
+| H-01 | Sıfır TL para yatırma işleminin kabul edilmesi | Kara kutu (EP, BVA), API / Entegrasyon | Orta |
+| H-02 | Reddedilen para yatırma ve çekme işlemlerinde FAILED kaydının oluşturulmaması | Kara kutu (EP, BVA) | Düşük |
+| H-03 | Hesap bakiyesinin tamamının çekilememesi | Kara kutu (BVA), BDD, API / Entegrasyon | Orta |
+| H-04 | PREMIUM hesabın günlük çekim limitine eşit işlemin reddedilmesi | Kara kutu (BVA), BDD, API / Entegrasyon | Orta |
+| H-05 | Dondurulmuş veya kapalı hedef hesaba transfer yapılabilmesi | Kara kutu (Karar Tablosu), BDD, API / Entegrasyon | Yüksek |
+| H-06 | Aynı hesaba transfer yapılabilmesi | Kara kutu (Karar Tablosu), BDD, API / Entegrasyon | Yüksek |
+| H-07 | Sıfırdan farklı bakiyeye sahip hesabın kapatılabilmesi | Kara kutu (Durum Geçişi), BDD, API / Entegrasyon | Yüksek |
+| H-08 | Dondurulmuş hesabın tekrar dondurulabilmesi | Kara kutu (Durum Geçişi), BDD, API / Entegrasyon | Yüksek |
+| H-09 | Negatif başlangıç bakiyesiyle hesap oluşturulabilmesi | Beyaz kutu, BDD, API / Entegrasyon | Yüksek |
+| H-10 | Aktif olmayan hesaplarda para çekme durum kontrolünün hatalı olması | Beyaz kutu, BDD, API / Entegrasyon | Yüksek |
+| H-11 | Aylık faiz hesaplamasında tam sayı işlemleri nedeniyle hassasiyet kaybı | Beyaz kutu, BDD, API / Entegrasyon | Kritik |
+| H-12 | Önceki gün yapılan para çekme işlemlerinin günlük limite dahil edilmesi | Beyaz kutu | Orta |
+| H-13 | Bulunmayan hesap sorgusunda HTTP 404 yerine HTTP 200 döndürülmesi | API / Entegrasyon | Orta |
 
-BDD/Cucumber testleri sonucunda H-03 ile H-11 arasındaki
-dokuz farklı hata bulgusu, kullanıcı davranışlarını temsil
-eden senaryolar aracılığıyla yeniden doğrulanmıştır.
+BDD/Cucumber testleriyle daha önce belirlenen dokuz farklı
+hata bulgusu yeniden doğrulanmıştır.
 
-Aynı hatalar farklı test teknikleriyle tespit edildiğinden
-yeni hata numaraları oluşturulmamıştır. Toplam benzersiz
-hata bulgusu sayısı 12 olarak korunmuştur.
+API/Entegrasyon testleriyle mevcut 10 farklı hata yeniden
+doğrulanmış ve HTTP katmanına özgü H-13 numaralı yeni hata
+tespit edilmiştir.
+
+Aynı hatalar farklı test teknikleriyle doğrulandığında
+yeni hata numaraları oluşturulmamıştır.
+
+Toplam benzersiz hata bulgusu sayısı 13'tür.
 
 
 ### H-01: Sıfır TL Yatırma İşleminin Reddedilmemesi
@@ -1391,6 +1786,110 @@ henüz doğrulanmamıştır.
   yapılmamaktadır.
 - **Etki seviyesi:** Yüksek. Önceki günlerde yapılan işlemler
   müşterinin mevcut günlük çekim hakkını azaltabilmektedir.
+
+
+### H-13: Bulunmayan Hesap Sorgusunda Yanlış HTTP Durum Kodu
+
+**Hata No:** H-13
+
+**Etki Seviyesi:** Orta
+
+**Test Tekniği:** API / Entegrasyon Testi (MockMvc)
+
+**İlgili Gereksinimler:**
+
+- R-10: Hesap sorgulama.
+- GEREKSINIMLER.md Bölüm 7: Hesap bulunamadığında HTTP 404
+  Not Found döndürülmelidir.
+- API.md: GET /api/accounts/{accountNumber} endpoint'i.
+
+**Test ID:** API-10
+
+**Test Sınıfı:** AccountControllerIntegrationTest.java
+
+**Test Metodu:** `getAccount_bulunamayan_404Donmeli`
+
+**İlgili Kaynak Dosya:** AccountController.java
+
+**İlgili Kaynak Metot:** `getAccount`
+
+**Hata Açıklaması:**
+
+Sistemde mevcut olmayan bir hesap numarası sorgulandığında
+API, HTTP 404 Not Found yerine HTTP 200 OK yanıtı
+döndürmektedir.
+
+**Ön Koşul:**
+
+Sorgulanan hesap numarası sistemde mevcut olmamalıdır.
+
+**Hatayı Yeniden Oluşturma Adımları:**
+
+1. BankAccount API uygulamasını çalıştır.
+2. Sistemde bulunmayan bir hesap numarası belirle.
+3. GET /api/accounts/{accountNumber} isteği gönder.
+4. Döndürülen HTTP durum kodunu kontrol et.
+
+**Beklenen Sonuç:**
+
+- HTTP 404 Not Found döndürülmelidir.
+- Hata yanıtı gereksinim belgesindeki JSON formatına
+  uygun olmalıdır.
+
+**Gerçekleşen Sonuç:**
+
+- HTTP 200 OK döndürülmüştür.
+- Test, HTTP durum kodu doğrulamasında başarısız olmuştur.
+
+**Test Çıktısı:**
+
+    Response status expected:<404> but was:<200>
+
+**Kök Neden Analizi:**
+
+AccountController sınıfındaki getAccount metodunda
+aşağıdaki yapı kullanılmaktadır:
+
+    return accountService.findAccount(accountNumber)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.ok(null));
+
+findAccount metodu boş Optional döndürdüğünde
+orElse(ResponseEntity.ok(null)) ifadesi çalışmaktadır.
+
+Bu ifade bulunamayan hesap için HTTP 404 yerine
+HTTP 200 ve boş yanıt gövdesi oluşturulmasına neden
+olmaktadır.
+
+**Etki Analizi:**
+
+API istemcileri mevcut olmayan bir hesabın sorgulanmasını
+başarılı bir işlem olarak değerlendirebilir.
+
+Bu durum istemci uygulamalarında hatalı işlem akışlarına
+ve hata yönetimi problemlerine neden olabilir.
+
+Doğrudan parasal kayıp veya bakiye değişikliği
+oluşturduğuna ilişkin bir bulgu bulunmadığından etki
+seviyesi Orta olarak belirlenmiştir.
+
+**Önerilen Çözüm:**
+
+Hesap bulunamadığında HTTP 404 Not Found döndürülmeli
+ve hata yanıtı gereksinim belgesinde belirtilen JSON
+formatına uygun olmalıdır.
+
+Proje kuralları gereği mevcut uygulama kodunda
+herhangi bir hata düzeltmesi yapılmamıştır.
+
+**Kanıt:**
+
+![H-13 entegrasyon test sonucu](img/api-hata-testleri.png)
+
+[Entegrasyon hata testleri çıktısı](test-sonuclari/api-hata-testleri.txt)
+
+**Durum:** Doğrulandı.
+
 
 
 
