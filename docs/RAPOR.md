@@ -324,8 +324,6 @@ Bu nedenle reddin kesin nedeni bu test ile ayrıştırılamamıştır.
 
 [Ayrıntılı test çıktısı](test-sonuclari/dt-transfer-testleri.txt)
 
-### 2.4 Durum Geçiş Tablosu
-
 ### 2.4 Durum Geçiş Testleri
 
 Hesapların ACTIVE, FROZEN ve CLOSED durumları arasındaki
@@ -375,6 +373,33 @@ bakiye ve durum doğrulamaları çalışmamıştır.
 ![Durum geçiş testleri](img/st-durum-gecis-testleri.png)
 
 [Ayrıntılı test çıktısı](test-sonuclari/st-durum-gecis-testleri.txt)
+
+
+### 2.5 Kara Kutu Testlerinin Genel Değerlendirmesi
+
+H-02 kapsamında tespit edilen başarısız işlem kayıtlarının
+oluşturulmaması hatası, işlem reddi ve bakiye kontrollerinden
+ayrıştırılmıştır. Bu amaçla 11 bağımsız test eklenmiştir.
+
+İşlemin reddedilmesi, bakiye ve hesap durumunun korunması
+normal testlerde; FAILED işlem kaydının doğrulanması ise
+ayrı hata etiketli testlerde gerçekleştirilmiştir.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Toplam kara kutu testi | 67 |
+| Başarılı normal test | 45 |
+| Hata etiketli test | 22 |
+| Assertion başarısızlığı | 19 |
+| Beklenmeyen istisna | 3 |
+| Atlanan test | 0 |
+| Tespit edilen farklı hata | 8 |
+
+Bu düzenleme sonucunda mevcut hata bulguları korunmuş,
+testlerin bağımsızlığı ve gereksinim izlenebilirliği
+iyileştirilmiştir.
+
+
 
 ## 3. Beyaz Kutu Testleri
 
@@ -475,6 +500,31 @@ sonucunda:
 Beyaz kutu testleri sonucunda H-09, H-10, H-11 ve H-12
 hataları doğrulanmıştır.
 
+### Kara Kutu ve Beyaz Kutu Birleşik Test Sonuçları
+
+| Test Sınıfı | Toplam | Başarılı | Failures | Errors |
+|---|---:|---:|---:|---:|
+| AccountServiceBlackBoxTest | 67 | 45 | 19 | 3 |
+| AccountServiceWhiteBoxTest | 22 | 17 | 5 | 0 |
+| TransactionServiceWhiteBoxTest | 6 | 5 | 1 | 0 |
+| **Toplam** | **95** | **67** | **25** | **3** |
+
+- Normal test çalıştırması: BUILD SUCCESS
+- Hata etiketli test çalıştırması: BUILD FAILURE (beklenen)
+- Servis katmanı komut kapsamı: %100
+- Servis katmanı dal kapsamı: %100
+- Proje geneli komut kapsamı: %66
+- Proje geneli dal kapsamı: %96
+- Servis katmanı kapsanan satır sayısı: 121/121
+- Servis katmanı kapsanan metot sayısı: 26/26
+- Tespit edilen farklı hata sayısı: 12
+
+**Test kanıtları:**
+
+- [Normal test sonuçları](test-sonuclari/nihai-normal-testler.txt)
+- [Hata testlerinin sonuçları](test-sonuclari/nihai-hata-testleri.txt)
+- [JaCoCo CSV raporu](kapsama/jacoco.csv)
+- [JaCoCo kapsam ekran görüntüsü](img/whitebox-kapsam-sonucu.png)
 ### 3.4. Kapsanmayan Dalların Değerlendirilmesi
 
 Service paketinde JaCoCo tarafından ölçülen 48 karar dalının
@@ -495,15 +545,267 @@ başarısız testler bulunmaktadır.
 - [Hata etiketli test sonuçları](test-sonuclari/whitebox-hata-testleri.txt)
 
 ## 4. TDD Uygulaması
-(Hangi özellik için, nasıl uygulandı)
 
-- **Özellik:**
-- **Kırmızı (Red):** Yazılan başarısız test ve hata çıktısı
-- **Yeşil (Green):** Testi geçiren en küçük kod değişikliği
-- **Yeniden düzenleme (Refactor):** Yapılan iyileştirme
-- **İlgili commit'ler:**
+### 4.1. Geliştirilen Yeni Özellik
 
----
+Ödev rehberinin 5.3. bölümünde önerilen özelliklerden hesap
+sahibinin adına göre hesap arama özelliği seçilmiştir.
+
+**Endpoint:** `GET /api/accounts?owner=Ayşe`
+
+Bu özellik sayesinde kullanıcılar hesap sahibinin adına göre
+hesapları filtreleyebilmektedir.
+
+Yeni özellik için aşağıdaki davranışlar belirlenmiştir:
+
+- Tam isimle arama yapılabilmelidir.
+- İsmin bir bölümüyle arama yapılabilmelidir.
+- Arama büyük/küçük harf duyarsız olmalıdır.
+- Eşleşme bulunmadığında boş liste döndürülmelidir.
+- Birden fazla eşleşme varsa eşleşen hesaplar döndürülmelidir.
+- `owner` parametresi verilmediğinde mevcut hesap listeleme
+  davranışı korunmalıdır.
+
+Kısmi eşleşme ve büyük/küçük harf duyarsız arama, yeni
+özelliğin geliştirilmesi sırasında belirlenen tasarım kararlarıdır.
+
+Geliştirme sürecinde uygulamadaki mevcut kasıtlı hatalar
+düzeltilmemiştir.
+
+**Test sınıfı:** `AccountSearchTddTest.java`
+
+**Test teknolojileri:** JUnit 5, Spring Boot Test, MockMvc ve JsonPath.
+
+### 4.2. Test Senaryoları
+
+| Test ID | Test Metodu | Beklenen Sonuç |
+|---|---|---|
+| TDD-01 | `searchOwner_tamIsim_hesapBulunmali` | Tam isimle eşleşen hesap döndürülür. |
+| TDD-02 | `searchOwner_kismiIsim_hesapBulunmali` | Kısmi isimle eşleşen hesap döndürülür. |
+| TDD-03 | `searchOwner_harfFarkliligi_hesapBulunmali` | Harf farklılığına rağmen hesap bulunur. |
+| TDD-04 | `searchOwner_eslesmeYok_bosListeDonmeli` | Boş JSON listesi döndürülür. |
+| TDD-05 | `searchOwner_birdenFazlaEslesme_tumHesaplarDonmeli` | İki eşleşme için iki hesap döndürülür. |
+
+Testlerde birbirinden farklı hesap sahibi isimleri kullanılarak
+ortak veritabanından kaynaklanabilecek test etkileşimlerinin
+önüne geçilmesi amaçlanmıştır.
+
+### 4.3. RED (Kırmızı) Aşaması
+
+İlk aşamada uygulama koduna müdahale edilmeden yeni özelliğin
+beklenen davranışlarını doğrulayan beş test yazılmıştır.
+
+Testler aşağıdaki komut ile çalıştırılmıştır:
+
+`mvn -Dtest=AccountSearchTddTest test`
+
+Mevcut uygulamada `owner` parametresine göre filtreleme
+yapılmadığı için bütün hesaplar döndürülmüş ve beş testin
+tamamı başarısız olmuştur.
+
+| Test ID | Beklenen Hesap Sayısı | Gerçekleşen Hesap Sayısı | Sonuç |
+|---|---:|---:|---|
+| TDD-01 | 1 | 3 | FAIL |
+| TDD-02 | 1 | 4 | FAIL |
+| TDD-03 | 1 | 5 | FAIL |
+| TDD-04 | 0 | 1 | FAIL |
+| TDD-05 | 2 | 8 | FAIL |
+
+**Test çıktısı:**
+
+    Tests run: 5, Failures: 5, Errors: 0, Skipped: 0
+    BUILD FAILURE
+
+Örnek hata çıktısı:
+
+    JSON path "$.length()" expected:<2> but was:<8>
+
+Testlerin başarısızlığı derleme veya çalışma ortamı hatasından
+değil, yeni arama özelliğinin henüz geliştirilmemiş olmasından
+kaynaklanmaktadır.
+
+Bu testler mevcut kasıtlı hataları değil, yeni geliştirilecek
+özelliği doğruladığından `@Tag("hata")` ile işaretlenmemiştir.
+
+**Commit hash:** `4aa0cd3`
+
+**Commit mesajı:**
+`test(red): hesap sahibi aramasi icin basarisiz testler`
+
+**Test çıktısı dosyası:**
+[tdd-red.txt](test-sonuclari/tdd-red.txt)
+
+![TDD RED test sonuçları](img/tdd-red.png)
+
+### 4.4. GREEN (Yeşil) Aşaması
+
+Bu aşamada RED aşamasında yazılan testleri başarılı hale
+getirecek minimum uygulama kodu geliştirilmiştir.
+
+Yapılan değişiklikler:
+
+- `AccountController.java` dosyasındaki hesap listeleme
+  metoduna isteğe bağlı `owner` parametresi eklenmiştir.
+- `AccountService.java` dosyasına `searchAccountsByOwner()`
+  metodu eklenmiştir.
+- Hesap sahibi isimleri `Locale.ROOT` kullanılarak küçük
+  harfe dönüştürülmüş ve `contains()` metodu ile kısmi
+  eşleşme kontrolü yapılmıştır.
+- `owner` parametresi verilmediğinde mevcut hesap listeleme
+  davranışı korunmuştur.
+
+Bu aşamada filtreleme işlemi Java Stream API kullanılarak
+servis katmanında gerçekleştirilmiştir.
+
+RED aşamasında yazılan testler değiştirilmeden tekrar
+çalıştırılmıştır.
+
+**Test çıktısı:**
+
+    Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+    BUILD SUCCESS
+
+Beş testin tamamı başarılı olmuş ve yeni özelliğin test edilen
+gereksinimleri karşıladığı doğrulanmıştır.
+
+**Commit hash:** `7b86206`
+
+**Commit mesajı:**
+`feat(green): hesap sahibi arama ozelligini ekle`
+
+**Test çıktısı dosyası:**
+[tdd-green.txt](test-sonuclari/tdd-green.txt)
+
+![TDD GREEN test sonuçları](img/tdd-green.png)
+
+### 4.5. REFACTOR (Yeniden Düzenleme) Aşaması
+
+GREEN aşamasında kullanılan çözüm, bütün hesapları
+veritabanından alarak Java tarafında filtrelemekteydi.
+Bu yaklaşımın hesap sayısı arttığında gereksiz veri
+aktarımına neden olabileceği değerlendirilmiştir.
+
+Bu nedenle filtreleme işlemi Repository katmanına taşınmıştır.
+
+`AccountRepository.java` dosyasına aşağıdaki Spring Data JPA
+sorgu metodu eklenmiştir:
+
+    List<Account> findByOwnerNameContainingIgnoreCase(String ownerName);
+
+`AccountService.java` dosyasındaki arama metodu aşağıdaki
+şekilde sadeleştirilmiştir:
+
+    @Transactional(readOnly = true)
+    public List<Account> searchAccountsByOwner(String owner) {
+        return accountRepository.findByOwnerNameContainingIgnoreCase(owner);
+    }
+
+Bu düzenleme sonucunda filtreleme işlemi veritabanı
+katmanında gerçekleştirilmeye başlanmıştır.
+
+| Karşılaştırma | GREEN | REFACTOR |
+|---|---|---|
+| Filtreleme katmanı | Service | Repository / Veritabanı |
+| Veri getirme | Bütün hesaplar | Eşleşen hesaplar |
+| Filtreleme yöntemi | Java Stream API | Spring Data JPA |
+| Servis kodu | Stream ve filtreleme işlemleri | Tek repository çağrısı |
+| Test edilen davranış | Aynı | Aynı |
+
+Yeniden düzenleme sırasında test senaryoları değiştirilmemiştir.
+
+**Test çıktısı:**
+
+    Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+    BUILD SUCCESS
+
+Beş testin tamamının başarılı olması, yeniden düzenleme
+sonrasında test edilen davranışların korunduğunu göstermektedir.
+
+Performans iyileştirmesi amacıyla gereksiz veri aktarımı
+azaltılmıştır. Ancak bu özellik için ayrıca performans
+ölçümü yapılmadığından sayısal bir hız artışı belirtilmemiştir.
+
+**Commit hash:** `f743531`
+
+**Commit mesajı:**
+`refactor: hesap sahibi filtrelemesini repository katmanina tasi`
+
+**Test çıktısı dosyası:**
+[tdd-refactor.txt](test-sonuclari/tdd-refactor.txt)
+
+![TDD REFACTOR test sonuçları](img/tdd-refactor.png)
+
+### 4.6. TDD Döngüsü Sonuçları
+
+| Test ID | RED | GREEN | REFACTOR |
+|---|---|---|---|
+| TDD-01 | FAIL | PASS | PASS |
+| TDD-02 | FAIL | PASS | PASS |
+| TDD-03 | FAIL | PASS | PASS |
+| TDD-04 | FAIL | PASS | PASS |
+| TDD-05 | FAIL | PASS | PASS |
+| Başarılı test sayısı | 0/5 | 5/5 | 5/5 |
+
+#### Commit Geçmişi
+
+| Aşama | Commit Hash | Commit Mesajı |
+|---|---|---|
+| RED | `4aa0cd3` | test(red): hesap sahibi aramasi icin basarisiz testler |
+| GREEN | `7b86206` | feat(green): hesap sahibi arama ozelligini ekle |
+| REFACTOR | `f743531` | refactor: hesap sahibi filtrelemesini repository katmanina tasi |
+
+### 4.7. Regresyon Testi
+
+Yeni özelliğin daha önce başarılı olan kara kutu ve beyaz
+kutu testlerini olumsuz etkileyip etkilemediğini belirlemek
+amacıyla regresyon testi gerçekleştirilmiştir.
+
+Bu çalıştırmada kasıtlı hataları yakalayan `hata` etiketli
+testler hariç tutulmuştur.
+
+| Test Sınıfı | Çalıştırılan | Başarılı | Başarısız |
+|---|---:|---:|---:|
+| AccountServiceBlackBoxTest | 45 | 45 | 0 |
+| AccountServiceWhiteBoxTest | 17 | 17 | 0 |
+| TransactionServiceWhiteBoxTest | 5 | 5 | 0 |
+| AccountSearchTddTest | 5 | 5 | 0 |
+| **Toplam** | **72** | **72** | **0** |
+
+**Regresyon testi çıktısı:**
+
+    Tests run: 72, Failures: 0, Errors: 0, Skipped: 0
+    BUILD SUCCESS
+
+**Checkstyle sonucu:**
+
+    You have 0 Checkstyle violations.
+    BUILD SUCCESS
+
+**Regresyon testi çıktı dosyası:**
+[tdd-regresyon.txt](test-sonuclari/tdd-regresyon.txt)
+
+### 4.8. Değerlendirme
+
+TDD kapsamında yeni bir hesap sahibi arama özelliği,
+Kırmızı - Yeşil - Yeniden Düzenleme döngüsü uygulanarak
+geliştirilmiştir.
+
+Öncelikle beklenen davranışlar testlerle tanımlanmış,
+ardından testleri başarılı hale getiren minimum kod
+geliştirilmiş ve son olarak kod yeniden düzenlenmiştir.
+
+Her aşama ayrı bir Git commit'i ile kayıt altına alınmıştır.
+
+Regresyon testinde 72 testin tamamının başarılı olması,
+yeni özelliğin daha önce başarılı olan testler kapsamında
+bir gerilemeye neden olmadığını göstermektedir.
+
+TDD çalışması sırasında mevcut kasıtlı hatalara yönelik
+herhangi bir düzeltme yapılmamıştır.
+
+Test kapsamı beş arama senaryosuyla sınırlıdır. Türkçeye
+özgü karakterlerin harf dönüşümleri ve boş arama parametresi
+ayrıca test edilmemiştir.
 
 ## 5. BDD Senaryoları
 (Feature dosyalarının listesi ve açıklamaları)
@@ -799,20 +1101,20 @@ henüz doğrulanmamıştır.
 
 ### H-11: Faiz Hesaplamasında Ondalık Hassasiyet Kaybı
 
-- **İlgili gereksinim:** R-8, aylık faiz hesaplama kuralları
+- **İlgili gereksinim:** R-8.3, R-8.4
+- **Test tekniği:** Beyaz Kutu
 - **Test ID:** WB-13, WB-14
 - **Test sınıfı:** AccountServiceWhiteBoxTest
 - **Test metotları:**
   - `calculateInterest_standartHesap_dogruFaiz`
   - `calculateInterest_premiumHesap_dogruFaiz`
 - **Test girdisi:** 1000 TL bakiyeli STANDARD ve PREMIUM hesaplar.
-- **Beklenen davranış:** STANDARD hesap bakiyesi 1002,50 TL,
-  PREMIUM hesap bakiyesi 1004,17 TL olmalıdır.
-- **Gerçekleşen davranış:** STANDARD hesap bakiyesi 1002 TL,
-  PREMIUM hesap bakiyesi 1004 TL olmuştur.
-- **Kök neden:** Faiz hesaplamasında tam sayı dönüşümü nedeniyle
-  ondalık hassasiyetin kaybolması.
-- **Etki seviyesi:** Yüksek.
+- **Beklenen davranış:** Aylık faiz tutarı iki ondalık basamağa yarım yukarı yöntemiyle yuvarlanmalı ve hesap bakiyesine eklenmelidir.
+- **Gerçekleşen davranış:**
+  - STANDARD: 1002,50 TL yerine 1002,00 TL.
+  - PREMIUM: 1004,17 TL yerine 1004,00 TL.
+- **Kök neden:** Faiz hesaplamasında tam sayı dönüşümü nedeniyle ondalık hassasiyetin kaybolması.
+- **Etki seviyesi:** Kritik. Yanlış faiz hesaplaması müşterinin hesabına eksik tutar eklenmesine ve yanlış bakiye oluşmasına neden olmaktadır.
 
 ### H-12: Önceki Günün Çekimlerinin Günlük Limite Dahil Edilmesi
 
