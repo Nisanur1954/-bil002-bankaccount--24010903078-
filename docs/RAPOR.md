@@ -1106,6 +1106,14 @@ senaryo, adım tanımı ve iş dili gereksinimleri karşılanmıştır.
 | H-11 | Faiz hesaplamasında ondalık hassasiyet kaybı | Beyaz Kutu | Kritik |
 | H-12 | Önceki günün çekimlerinin günlük limite dahil edilmesi | Beyaz Kutu | Orta |
 
+BDD/Cucumber testleri sonucunda H-03 ile H-11 arasındaki
+dokuz farklı hata bulgusu, kullanıcı davranışlarını temsil
+eden senaryolar aracılığıyla yeniden doğrulanmıştır.
+
+Aynı hatalar farklı test teknikleriyle tespit edildiğinden
+yeni hata numaraları oluşturulmamıştır. Toplam benzersiz
+hata bulgusu sayısı 12 olarak korunmuştur.
+
 
 ### H-01: Sıfır TL Yatırma İşleminin Reddedilmemesi
 
