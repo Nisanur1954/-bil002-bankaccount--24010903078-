@@ -376,17 +376,123 @@ bakiye ve durum doğrulamaları çalışmamıştır.
 
 [Ayrıntılı test çıktısı](test-sonuclari/st-durum-gecis-testleri.txt)
 
-## 3. Beyaz Kutu Test Sonuçları
-(JaCoCo ekran görüntüsü ve açıklama)
+## 3. Beyaz Kutu Testleri
 
-- Branch Coverage: %
-- Statement Coverage: %
+Beyaz kutu testleri kapsamında AccountService ve TransactionService
+sınıflarının kaynak kodları incelenmiştir. Koşul ifadeleri, karar
+dalları, işlem kayıtları ve hesaplama yöntemleri analiz edilerek
+JUnit 5 ile 28 test senaryosu hazırlanmıştır.
 
-| Metot | Dal (koşul) | Test Metodu | Kapsandı mı? |
-|-------|-------------|-------------|--------------|
-| | | | |
+Testler sırasında mevcut uygulama kaynak kodunda değişiklik
+yapılmamıştır.
 
----
+### 3.1. Kod Kapsamı Sonuçları
+
+Kod kapsamı ölçümleri JaCoCo 0.8.12 kullanılarak gerçekleştirilmiştir.
+Normal testler ve hata etiketli testlerin kapsam verileri birlikte
+değerlendirilmiştir.
+
+| Kapsam Ölçütü | Başlangıç | Nihai Sonuç |
+|---|---:|---:|
+| Service Branch Coverage | %79 | %100 |
+| Service Instruction Coverage | %87 | %100 |
+| Service Line Coverage | - | %100 |
+| Proje Geneli Branch Coverage | %75 | %96 |
+| Proje Geneli Instruction Coverage | %58 | %66 |
+
+| Sınıf | Kapsanan Dal | Kapsanmayan Dal | Dal Kapsamı | Satır Kapsamı |
+|---|---:|---:|---:|---:|
+| AccountService | 48 | 0 | %100 | %100 |
+| TransactionService | 0 | 0 | N/A | %100 |
+| Service paketi | 48 | 0 | %100 | %100 |
+
+TransactionService sınıfında JaCoCo tarafından ölçülen karar dalı
+bulunmadığından dal kapsamı N/A olarak gösterilmektedir.
+
+Service paketinde bulunan 121 satırın ve 26 metodun tamamı
+kapsanmıştır. Proje yönergesinde belirtilen minimum %80 dal
+kapsamı hedefi karşılanmıştır.
+
+### 3.2. Test Edilen Metotlar ve Karar Dalları
+
+| Metot | Dal / Koşul | Test ID | Kapsandı mı? |
+|---|---|---|---|
+| createAccount | Null hesap sahibi | WB-01 | Evet |
+| createAccount | Boş hesap sahibi | WB-02 | Evet |
+| createAccount | Geçersiz hesap türü | WB-03 | Evet |
+| createAccount | Null başlangıç bakiyesi | WB-04 | Evet |
+| createAccount | Negatif başlangıç bakiyesi | WB-05 | Evet* |
+| deposit | Null işlem tutarı | WB-06 | Evet |
+| withdraw | Null işlem tutarı | WB-07 | Evet |
+| withdraw | Sıfır işlem tutarı | WB-08 | Evet |
+| withdraw | Negatif işlem tutarı | WB-09 | Evet |
+| withdraw | FROZEN hesap | WB-10 | Evet* |
+| withdraw | CLOSED hesap | WB-11 | Evet* |
+| transfer | Null işlem tutarı | WB-12 | Evet |
+| calculateInterest | STANDARD faiz hesabı | WB-13 | Evet |
+| calculateInterest | PREMIUM faiz hesabı | WB-14 | Evet |
+| calculateInterest | FROZEN hesap | WB-15 | Evet |
+| calculateInterest | CLOSED hesap | WB-16 | Evet |
+| withdraw | STANDARD günlük limit | WB-17 | Evet |
+| withdraw | PREMIUM günlük limit | WB-18 | Evet |
+| getAccount | Mevcut olmayan hesap | WB-19 | Evet |
+| getAllAccounts | Hesap listeleme | WB-20 | Evet |
+| getTransactionHistory | Boş işlem geçmişi | WB-21 | Evet |
+| getTransactionHistory | Mevcut olmayan hesap | WB-22 | Evet |
+| record | İşlem kaydının oluşturulması | WB-23 | Evet |
+| getHistory | İşlem geçmişinin sıralanması | WB-24 | Evet |
+| getHistory | Boş işlem geçmişi | WB-25 | Evet |
+| getDailyWithdrawalTotal | Başarılı çekimlerin toplamı | WB-26 | Evet |
+| getDailyWithdrawalTotal | Diğer işlemlerin hariç tutulması | WB-27 | Evet |
+| getDailyWithdrawalTotal | Önceki günün işlemleri | WB-28 | Evet* |
+
+* İlgili davranış test edilmiştir ancak gerekli kontrol kaynak
+kodunda bulunmamaktadır. Bu satırlar mevcut bir karar dalının
+kapsandığı anlamına gelmemektedir.
+
+### 3.3. Test Sonuçları
+
+| Test Sınıfı | Toplam | Başarılı | Başarısız |
+|---|---:|---:|---:|
+| AccountServiceWhiteBoxTest | 22 | 17 | 5 |
+| TransactionServiceWhiteBoxTest | 6 | 5 | 1 |
+| Toplam | 28 | 22 | 6 |
+
+Başarısız olan altı beyaz kutu testi @Tag("hata") ile
+işaretlenmiştir.
+
+Kara kutu ve beyaz kutu testlerinin birlikte çalıştırılması
+sonucunda:
+
+- Toplam test sayısı: 84
+- Başarılı normal test sayısı: 56
+- Hata etiketli test sayısı: 28
+- Normal test çalıştırması: BUILD SUCCESS
+- Hata etiketli test çalıştırması: BUILD FAILURE
+- Assertion failure sayısı: 25
+- Beklenmeyen istisna sayısı: 3
+
+Beyaz kutu testleri sonucunda H-09, H-10, H-11 ve H-12
+hataları doğrulanmıştır.
+
+### 3.4. Kapsanmayan Dalların Değerlendirilmesi
+
+Service paketinde JaCoCo tarafından ölçülen 48 karar dalının
+tamamı kapsanmıştır. Bu nedenle service paketinde kapsanmayan
+karar dalı bulunmamaktadır.
+
+Ancak %100 kod kapsamı uygulamanın hatasız olduğunu
+göstermemektedir. Kaynak kodunda bulunmayan kontroller ve yanlış
+uygulanan iş kuralları nedeniyle yüksek kapsam oranına rağmen
+başarısız testler bulunmaktadır.
+
+### 3.5. Test Kanıtları
+
+![Nihai JaCoCo kapsam raporu](img/whitebox-kapsam-sonucu.png)
+
+- [JaCoCo CSV raporu](kapsama/jacoco.csv)
+- [Normal test sonuçları](test-sonuclari/whitebox-normal-testler.txt)
+- [Hata etiketli test sonuçları](test-sonuclari/whitebox-hata-testleri.txt)
 
 ## 4. TDD Uygulaması
 (Hangi özellik için, nasıl uygulandı)
@@ -433,18 +539,20 @@ bakiye ve durum doğrulamaları çalışmamıştır.
 ## 9. Bulunan Hatalar
 
 | Hata No | Açıklama | Hangi Teknikle Bulundu | Etki Seviyesi |
-|---------|----------|------------------------|---------------|
-| H-01 | Sıfır TL yatırma işleminin reddedilmemesi | EP, BVA | Yüksek |
-| H-02 | Reddedilen işlemlerin geçmişe kaydedilmemesi | EP, BVA | Düşük |
-| H-03 | Hesap bakiyesinin tamamının çekilememesi | BVA | Yüksek |
-| H-04 | PREMIUM hesabın günlük çekim limitine eşit tutarın çekilememesi | BVA | Yüksek |
-| H-05 | Aktif olmayan hedef hesaba transferin reddedilmemesi | Karar Tablosu | Yüksek |
-| H-06 | Aynı hesaba transferin reddedilmemesi | Karar Tablosu | Yüksek |
-| H-07 | Bakiyesi sıfır olmayan hesapların kapatılmasının reddedilmemesi | Durum Geçişi | Yüksek |
-| H-08 | Dondurulmuş hesabın tekrar dondurulmasının reddedilmemesi | Durum Geçişi | Yüksek |
+|---|---|---|---|
+| H-01 | Sıfır TL yatırma işleminin reddedilmemesi | EP, BVA | Orta |
+| H-02 | Reddedilen işlemlerin geçmişe kaydedilmemesi | EP, BVA, Karar Tablosu | Düşük |
+| H-03 | Bakiyenin tamamının çekilememesi | BVA, Karar Tablosu | Orta |
+| H-04 | PREMIUM günlük çekim limitinin yanlış uygulanması | BVA | Orta |
+| H-05 | Aktif olmayan hedef hesaba transfer yapılabilmesi | Karar Tablosu | Yüksek |
+| H-06 | Aynı hesaba transfer yapılabilmesi | Karar Tablosu | Yüksek |
+| H-07 | Bakiyesi bulunan hesabın kapatılabilmesi | Durum Geçişi | Yüksek |
+| H-08 | Dondurulmuş hesabın tekrar dondurulabilmesi | Durum Geçişi | Yüksek |
 | H-09 | Negatif başlangıç bakiyesinin reddedilmemesi | Beyaz Kutu | Yüksek |
 | H-10 | Para çekme işleminde hesap durumunun kontrol edilmemesi | Beyaz Kutu | Yüksek |
-| H-11 | Faiz hesaplamasında ondalık hassasiyet kaybı | Beyaz Kutu | Yüksek |
+| H-11 | Faiz hesaplamasında ondalık hassasiyet kaybı | Beyaz Kutu | Kritik |
+| H-12 | Önceki günün çekimlerinin günlük limite dahil edilmesi | Beyaz Kutu | Orta |
+
 
 ### H-01: Sıfır TL Yatırma İşleminin Reddedilmemesi
 
@@ -593,6 +701,13 @@ henüz doğrulanmamıştır.
 - **Beklenen davranış:** Yalnızca ACTIVE hesaplar dondurulabilmeli, FROZEN hesaba uygulanan dondurma işlemi reddedilmelidir.
 - **Gerçekleşen davranış:** Beklenen istisna oluşmamıştır.
 - **Etki seviyesi:** Yüksek. Hesap durum geçiş kuralları ihlal edilmektedir.
+| H-09 | Negatif başlangıç bakiyesinin reddedilmemesi | Beyaz Kutu | Yüksek |
+| H-10 | Para çekme işleminde hesap durumunun kontrol edilmemesi | Beyaz Kutu | Yüksek |
+| H-11 | Faiz hesaplamasında ondalık hassasiyet kaybı | Beyaz Kutu | Yüksek |
+| H-12 | Önceki günün çekimlerinin günlük limite dahil edilmesi | Beyaz Kutu | Yüksek |
+
+
+
 
 #### Durum Geçiş Hatalarının Kanıtları
 
@@ -652,6 +767,69 @@ henüz doğrulanmamıştır.
 ![Beyaz kutu test sonuçları](img/whitebox-ilk-test-sonuclari.png)
 
 [Ayrıntılı test çıktısı](test-sonuclari/whitebox-ilk-test-sonuclari.txt)
+
+### H-09: Negatif Başlangıç Bakiyesinin Reddedilmemesi
+
+- **İlgili gereksinim:** R-1.4
+- **Test ID:** WB-05
+- **Test sınıfı:** AccountServiceWhiteBoxTest
+- **Test metodu:** `createAccount_negatifBakiye_reddedilmeli`
+- **Test girdisi:** -100 TL başlangıç bakiyeli STANDARD hesap.
+- **Beklenen davranış:** Hesap oluşturma işlemi reddedilmelidir.
+- **Gerçekleşen davranış:** Beklenen istisna oluşmamıştır.
+- **Kök neden:** Negatif başlangıç bakiyesi kontrolünün bulunmaması.
+- **Etki seviyesi:** Yüksek.
+
+### H-10: Para Çekme İşleminde Hesap Durumunun Kontrol Edilmemesi
+
+- **İlgili gereksinim:** R-3.3
+- **Test ID:** WB-10, WB-11
+- **Test sınıfı:** AccountServiceWhiteBoxTest
+- **Test metotları:**
+  - `withdraw_dondurulmusHesap_reddedilmeli`
+  - `withdraw_kapaliHesap_reddedilmeli`
+- **Beklenen davranış:** ACTIVE olmayan hesaplardan para çekme
+  işlemi hesap durumu nedeniyle reddedilmelidir.
+- **Gerçekleşen davranış:** FROZEN hesapta beklenen istisna
+  oluşmamıştır. CLOSED hesapta ise hesap durumu hatası yerine
+  yetersiz bakiye hatası oluşmuştur.
+- **Kök neden:** withdraw metodunda hesap durumunun
+  kontrol edilmemesi.
+- **Etki seviyesi:** Yüksek.
+
+### H-11: Faiz Hesaplamasında Ondalık Hassasiyet Kaybı
+
+- **İlgili gereksinim:** R-8, aylık faiz hesaplama kuralları
+- **Test ID:** WB-13, WB-14
+- **Test sınıfı:** AccountServiceWhiteBoxTest
+- **Test metotları:**
+  - `calculateInterest_standartHesap_dogruFaiz`
+  - `calculateInterest_premiumHesap_dogruFaiz`
+- **Test girdisi:** 1000 TL bakiyeli STANDARD ve PREMIUM hesaplar.
+- **Beklenen davranış:** STANDARD hesap bakiyesi 1002,50 TL,
+  PREMIUM hesap bakiyesi 1004,17 TL olmalıdır.
+- **Gerçekleşen davranış:** STANDARD hesap bakiyesi 1002 TL,
+  PREMIUM hesap bakiyesi 1004 TL olmuştur.
+- **Kök neden:** Faiz hesaplamasında tam sayı dönüşümü nedeniyle
+  ondalık hassasiyetin kaybolması.
+- **Etki seviyesi:** Yüksek.
+
+### H-12: Önceki Günün Çekimlerinin Günlük Limite Dahil Edilmesi
+
+- **İlgili gereksinim:** R-3.5, G-6 ve Bölüm 3
+- **Test ID:** WB-28
+- **Test sınıfı:** TransactionServiceWhiteBoxTest
+- **Test metodu:** `getDailyWithdrawalTotal_oncekiGunuSaymamali`
+- **Test girdisi:** Önceki gün 2000 TL ve bugün 1000 TL
+  başarılı para çekme işlemi.
+- **Beklenen davranış:** Günlük çekim toplamı 1000 TL olmalıdır.
+- **Gerçekleşen davranış:** Günlük çekim toplamı 3000 TL
+  olarak hesaplanmıştır.
+- **Kök neden:** getDailyWithdrawalTotal metodunda kullanılan
+  repository sorgusunda işlem tarihine göre filtreleme
+  yapılmamaktadır.
+- **Etki seviyesi:** Yüksek. Önceki günlerde yapılan işlemler
+  müşterinin mevcut günlük çekim hakkını azaltabilmektedir.
 
 
 
