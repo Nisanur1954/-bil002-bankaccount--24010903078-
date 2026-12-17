@@ -48,36 +48,53 @@ denetimi tekrar gerçekleştirilmiştir.
 Kara kutu testleri sonrasında gerçekleştirilen Checkstyle
 denetiminde herhangi bir kural ihlali tespit edilmemiştir.
 
+#### Nihai Checkstyle Kontrolü
+
+- Denetim tarihi: 18.12.2026
+- Kullanılan komut: `mvn checkstyle:check`
+- Tespit edilen ihlal sayısı: 0
+- Denetim süresi: 1,930 saniye
+- Maven sonucu: BUILD SUCCESS
+
+Tüm test geliştirme çalışmaları tamamlandıktan sonra yapılan
+son Checkstyle denetiminde herhangi bir kural ihlali bulunmamıştır.
 
 ## 2. Kara Kutu Test Vakaları
 
 ### 2.1 Denklik Sınıfı Tablosu
 
 | Test ID | Giriş | Beklenen | Gerçekleşen | Sonuç |
-|---------|-------|----------|-------------|-------|
-| EP-01 | ACTIVE, 1000 TL bakiye, 500 TL yatırma | 1500 TL bakiye ve SUCCESS kaydı | Beklenen sonuç sağlandı | ✓ |
-| EP-02 | ACTIVE, 0 TL yatırma | İşlem reddedilmeli | İşlem sırasında istisna oluşmadı | ✗ (H-01) |
-| EP-03 | ACTIVE, -500 TL yatırma | İşlem reddedilmeli ve FAILED kaydı oluşmalı | İşlem reddedildi ancak kayıt oluşmadı | ✗ (H-02) |
-| EP-04 | FROZEN, 500 TL yatırma | İşlem reddedilmeli ve FAILED kaydı oluşmalı | İşlem reddedildi ancak kayıt oluşmadı | ✗ (H-02) |
-| EP-05 | CLOSED, 500 TL yatırma | İşlem reddedilmeli ve FAILED kaydı oluşmalı | İşlem reddedildi ancak kayıt oluşmadı | ✗ (H-02) |
+|---|---|---|---|---|
+| EP-01 | ACTIVE, 1000 TL bakiye, 500 TL yatırma | 1500 TL bakiye ve SUCCESS kaydı | Beklenen sonuç sağlandı | PASS |
+| EP-02 | ACTIVE, 0 TL yatırma | İşlem reddedilmeli | İstisna oluşmadı | FAIL (H-01) |
+| EP-03 | ACTIVE, -500 TL yatırma | İşlem reddedilmeli | İşlem reddedildi | PASS |
+| EP-04 | FROZEN, 500 TL yatırma | İşlem reddedilmeli | İşlem reddedildi | PASS |
+| EP-05 | CLOSED, 500 TL yatırma | İşlem reddedilmeli | İşlem reddedildi | PASS |
+| EP-03B | Negatif tutarlı yatırma | FAILED kaydı oluşmalı | Kayıt oluşmadı | FAIL (H-02) |
+| EP-04B | Dondurulmuş hesaba yatırma | FAILED kaydı oluşmalı | Kayıt oluşmadı | FAIL (H-02) |
+| EP-05B | Kapalı hesaba yatırma | FAILED kaydı oluşmalı | Kayıt oluşmadı | FAIL (H-02) |
 
 #### Test ID ve Metot Eşleştirmesi
 
 | Test ID | Test Metodu | Gereksinim |
-|---------|-------------|------------|
+|---|---|---|
 | EP-01 | deposit_gecerliMiktar_basarili | R-2.5, R-2.6 |
 | EP-02 | deposit_sifirMiktar_reddedilmeli | R-2.2 |
-| EP-03 | deposit_negatifMiktar_reddedilmeli | R-2.2, R-2.7 |
-| EP-04 | deposit_dondurulmusHesap_reddedilmeli | R-2.3, R-2.7 |
-| EP-05 | deposit_kapaliHesap_reddedilmeli | R-2.3, R-2.7 |
+| EP-03 | deposit_negatifMiktar_reddedilmeli | R-2.2 |
+| EP-04 | deposit_dondurulmusHesap_reddedilmeli | R-2.3 |
+| EP-05 | deposit_kapaliHesap_reddedilmeli | R-2.3 |
+| EP-03B | deposit_negatifMiktar_failedKaydiOlusturulmali | R-2.7 |
+| EP-04B | deposit_dondurulmusHesap_failedKaydiOlusturulmali | R-2.7 |
+| EP-05B | deposit_kapaliHesap_failedKaydiOlusturulmali | R-2.7 |
 
 #### Test Sonuçları
 
 | Çalıştırma | Test Sayısı | Başarılı | Başarısız | Maven Sonucu |
-|------------|-------------|----------|-----------|--------------|
-| İlk beş EP testi | 5 | 1 | 4 | BUILD FAILURE |
-| excludedGroups=hata | 1 | 1 | 0 | BUILD SUCCESS |
-| groups=hata | 4 | 0 | 4 | BUILD FAILURE |
+|---|---:|---:|---:|---|
+| İlk EP testleri (ayrıştırma öncesi) | 5 | 1 | 4 | BUILD FAILURE |
+| Nihai normal EP testleri | 4 | 4 | 0 | BUILD SUCCESS |
+| Nihai hata etiketli EP testleri | 4 | 0 | 4 | BUILD FAILURE |
+| **Nihai toplam** | **8** | **4** | **4** | - |
 
 #### Test Ekran Görüntüleri
 
@@ -102,31 +119,39 @@ denetiminde herhangi bir kural ihlali tespit edilmemiştir.
 ### 2.2 Sınır Değer Analizi Tablosu
 
 | Test ID | Değişken | Sınır | Test Değeri | Beklenen | Gerçekleşen | Sonuç |
-|---------|----------|-------|-------------|----------|-------------|-------|
-| BVA-01 | Minimum yatırma | 0 TL | -0,01 TL | Ret ve FAILED kaydı | Ret, kayıt oluşmadı | ✗ (H-02) |
-| BVA-02 | Minimum yatırma | 0 TL | 0 TL | Ret | İstisna oluşmadı | ✗ (H-01) |
-| BVA-03 | Minimum yatırma | 0 TL | 0,01 TL | Kabul | Kabul edildi | ✓ |
-| BVA-04 | STANDARD yatırma limiti | 10000 TL | 9999,99 TL | Kabul | Kabul edildi | ✓ |
-| BVA-05 | STANDARD yatırma limiti | 10000 TL | 10000 TL | Kabul | Kabul edildi | ✓ |
-| BVA-06 | STANDARD yatırma limiti | 10000 TL | 10000,01 TL | Ret ve FAILED kaydı | Ret, kayıt oluşmadı | ✗ (H-02) |
-| BVA-07 | PREMIUM yatırma limiti | 50000 TL | 49999,99 TL | Kabul | Kabul edildi | ✓ |
-| BVA-08 | PREMIUM yatırma limiti | 50000 TL | 50000 TL | Kabul | Kabul edildi | ✓ |
-| BVA-09 | PREMIUM yatırma limiti | 50000 TL | 50000,01 TL | Ret ve FAILED kaydı | Ret, kayıt oluşmadı | ✗ (H-02) |
+|---|---|---|---|---|---|---|
+| BVA-01 | Minimum yatırma | 0 TL | -0,01 TL | Ret | Ret | PASS |
+| BVA-02 | Minimum yatırma | 0 TL | 0 TL | Ret | İstisna oluşmadı | FAIL (H-01) |
+| BVA-03 | Minimum yatırma | 0 TL | 0,01 TL | Kabul | Kabul | PASS |
+| BVA-04 | STANDARD yatırma limiti | 10000 TL | 9999,99 TL | Kabul | Kabul | PASS |
+| BVA-05 | STANDARD yatırma limiti | 10000 TL | 10000 TL | Kabul | Kabul | PASS |
+| BVA-06 | STANDARD yatırma limiti | 10000 TL | 10000,01 TL | Ret | Ret | PASS |
+| BVA-07 | PREMIUM yatırma limiti | 50000 TL | 49999,99 TL | Kabul | Kabul | PASS |
+| BVA-08 | PREMIUM yatırma limiti | 50000 TL | 50000 TL | Kabul | Kabul | PASS |
+| BVA-09 | PREMIUM yatırma limiti | 50000 TL | 50000,01 TL | Ret | Ret | PASS |
 | BVA-10 | Hesap bakiyesi | 1000 TL | 999,99 TL | Kabul | Kabul | PASS |
 | BVA-11 | Hesap bakiyesi | 1000 TL | 1000 TL | Kabul | Yetersiz bakiye hatası | FAIL (H-03) |
-| BVA-12 | Hesap bakiyesi | 1000 TL | 1000,01 TL | Ret ve FAILED kaydı | Ret, kayıt yok | FAIL (H-02) |
+| BVA-12 | Hesap bakiyesi | 1000 TL | 1000,01 TL | Ret | Ret | PASS |
 | BVA-13 | STANDARD günlük çekim limiti | 5000 TL | 4999,99 TL | Kabul | Kabul | PASS |
 | BVA-14 | STANDARD günlük çekim limiti | 5000 TL | 5000 TL | Kabul | Kabul | PASS |
-| BVA-15 | STANDARD günlük çekim limiti | 5000 TL | 5000,01 TL | Ret ve FAILED kaydı | Ret, kayıt yok | FAIL (H-02) |
+| BVA-15 | STANDARD günlük çekim limiti | 5000 TL | 5000,01 TL | Ret | Ret | PASS |
 | BVA-16 | PREMIUM günlük çekim limiti | 20000 TL | 19999,99 TL | Kabul | Kabul | PASS |
-| BVA-17 | PREMIUM günlük çekim limiti | 20000 TL | 20000 TL | Kabul | Günlük limit aşıldı hatası | FAIL (H-04) |
-| BVA-18 | PREMIUM günlük çekim limiti | 20000 TL | 20000,01 TL | Ret ve FAILED kaydı | Ret, kayıt yok | FAIL (H-02) |
-| BVA-19 | STANDARD birikimli çekim limiti | 5000 TL | 3000 + 1999,99 TL | Kabul | Kabul | PASS |
-| BVA-20 | STANDARD birikimli çekim limiti | 5000 TL | 3000 + 2000 TL | Kabul | Kabul | PASS |
-| BVA-21 | STANDARD birikimli çekim limiti | 5000 TL | 3000 + 2000,01 TL | Ret ve FAILED kaydı | Ret, kayıt yok | FAIL (H-02) |
-| BVA-22 | PREMIUM birikimli çekim limiti | 20000 TL | 12000 + 7999,99 TL | Kabul | Kabul | PASS |
-| BVA-23 | PREMIUM birikimli çekim limiti | 20000 TL | 12000 + 8000 TL | Kabul | Günlük limit aşıldı hatası | FAIL (H-04) |
-| BVA-24 | PREMIUM birikimli çekim limiti | 20000 TL | 12000 + 8000,01 TL | Ret ve FAILED kaydı | Ret, kayıt yok | FAIL (H-02) |
+| BVA-17 | PREMIUM günlük çekim limiti | 20000 TL | 20000 TL | Kabul | Limit aşımı hatası | FAIL (H-04) |
+| BVA-18 | PREMIUM günlük çekim limiti | 20000 TL | 20000,01 TL | Ret | Ret | PASS |
+| BVA-19 | STANDARD birikimli çekim | 5000 TL | 3000 + 1999,99 TL | Kabul | Kabul | PASS |
+| BVA-20 | STANDARD birikimli çekim | 5000 TL | 3000 + 2000 TL | Kabul | Kabul | PASS |
+| BVA-21 | STANDARD birikimli çekim | 5000 TL | 3000 + 2000,01 TL | Ret | Ret | PASS |
+| BVA-22 | PREMIUM birikimli çekim | 20000 TL | 12000 + 7999,99 TL | Kabul | Kabul | PASS |
+| BVA-23 | PREMIUM birikimli çekim | 20000 TL | 12000 + 8000 TL | Kabul | Limit aşımı hatası | FAIL (H-04) |
+| BVA-24 | PREMIUM birikimli çekim | 20000 TL | 12000 + 8000,01 TL | Ret | Ret | PASS |
+| BVA-01B | Minimum yatırma | 0 TL | -0,01 TL | FAILED kaydı | Kayıt yok | FAIL (H-02) |
+| BVA-06B | STANDARD yatırma limiti | 10000 TL | 10000,01 TL | FAILED kaydı | Kayıt yok | FAIL (H-02) |
+| BVA-09B | PREMIUM yatırma limiti | 50000 TL | 50000,01 TL | FAILED kaydı | Kayıt yok | FAIL (H-02) |
+| BVA-12B | Hesap bakiyesi | 1000 TL | 1000,01 TL | FAILED kaydı | Kayıt yok | FAIL (H-02) |
+| BVA-15B | STANDARD günlük çekim | 5000 TL | 5000,01 TL | FAILED kaydı | Kayıt yok | FAIL (H-02) |
+| BVA-18B | PREMIUM günlük çekim | 20000 TL | 20000,01 TL | FAILED kaydı | Kayıt yok | FAIL (H-02) |
+| BVA-21B | STANDARD birikimli çekim | 5000 TL | 3000 + 2000,01 TL | FAILED kaydı | Kayıt yok | FAIL (H-02) |
+| BVA-24B | PREMIUM birikimli çekim | 20000 TL | 12000 + 8000,01 TL | FAILED kaydı | Kayıt yok | FAIL (H-02) |
 
 #### Birikimli Günlük Limit Testleri
 
@@ -169,7 +194,7 @@ kayıtlarının oluşturulmadığı gözlemlenmiştir.
 Test sınıfı: `AccountServiceBlackBoxTest`
 
 | Test ID | Test Metodu |
-|---------|-------------|
+|---|---|
 | BVA-01 | deposit_negatifBirKurus_reddedilmeli |
 | BVA-02 | deposit_sifirTL_sinirDegeri |
 | BVA-03 | deposit_birKurus_minimumGecerli |
@@ -179,6 +204,29 @@ Test sınıfı: `AccountServiceBlackBoxTest`
 | BVA-07 | deposit_premiumMaksimumAlti |
 | BVA-08 | deposit_premiumMaksimum |
 | BVA-09 | deposit_premiumMaksimumUstu |
+| BVA-10 | withdraw_bakiyeninBirKurusAlti |
+| BVA-11 | withdraw_tamBakiye_cekilebilmeli |
+| BVA-12 | withdraw_bakiyedenFazla_reddedilmeli |
+| BVA-13 | withdraw_standartGunlukLimitAlti |
+| BVA-14 | withdraw_standartGunlukLimit |
+| BVA-15 | withdraw_standartGunlukLimitUstu |
+| BVA-16 | withdraw_premiumGunlukLimitAlti |
+| BVA-17 | withdraw_premiumGunlukLimit |
+| BVA-18 | withdraw_premiumGunlukLimitUstu |
+| BVA-19 | withdraw_standartBirikimliLimitAlti |
+| BVA-20 | withdraw_standartBirikimliLimitEsit |
+| BVA-21 | withdraw_standartBirikimliLimitUstu |
+| BVA-22 | withdraw_premiumBirikimliLimitAlti |
+| BVA-23 | withdraw_premiumBirikimliLimitEsit |
+| BVA-24 | withdraw_premiumBirikimliLimitUstu |
+| BVA-01B | deposit_negatifBirKurus_failedKaydiOlusturulmali |
+| BVA-06B | deposit_standartMaksimumUstu_failedKaydiOlusturulmali |
+| BVA-09B | deposit_premiumMaksimumUstu_failedKaydiOlusturulmali |
+| BVA-12B | withdraw_bakiyedenFazla_failedKaydiOlusturulmali |
+| BVA-15B | withdraw_standartGunlukLimitUstu_failedKaydiOlusturulmali |
+| BVA-18B | withdraw_premiumGunlukLimitUstu_failedKaydiOlusturulmali |
+| BVA-21B | withdraw_standartBirikimliLimitUstu_failedKaydiOlusturulmali |
+| BVA-24B | withdraw_premiumBirikimliLimitUstu_failedKaydiOlusturulmali |
 
 #### Para Yatırma Sınır Değer Testlerinin Sonuçları
 
@@ -196,9 +244,24 @@ sorunları sınır değer analiziyle de gözlemlenmiştir.
 
 [Ayrıntılı test çıktıları](test-sonuclari/bva-yatirma-testleri.txt)
 
-### 2.3 Karar Tablosu
-### 2.3 Karar Tablosu Testleri
+#### Nihai Sınır Değer Analizi Sonuçları
 
+| Test Grubu | Toplam | Başarılı | Başarısız |
+|---|---:|---:|---:|
+| Para yatırma | 12 | 8 | 4 |
+| Para çekme | 12 | 7 | 5 |
+| Birikimli günlük limit | 8 | 5 | 3 |
+| **Toplam** | **32** | **20** | **12** |
+
+İşlem reddi kontrolleri ile FAILED işlem kaydı kontrolleri
+bağımsız testlere ayrılmıştır. Böylece doğru çalışan ret
+mekanizmaları ile eksik işlem kayıtları ayrı ayrı
+değerlendirilmiştir.
+
+Önceki test çıktıları ayrıştırma öncesindeki ölçümleri,
+nihai sonuç tablosu ise güncel test yapısını göstermektedir.
+
+### 2.3 Karar Tablosu
 #### Transfer Karar Tablosu
 
 Transfer işleminin kabul veya ret edilmesi; hesapların
@@ -222,26 +285,28 @@ E: Evet, H: Hayır, —: Önemsiz veya uygulanamaz.
 K1 normal transferi, K7 ise bakiyenin tamamının
 transfer edilmesini temsil etmektedir.
 
-#### Transfer Test Sonuçları
+#### Test ID ve Metot Eşleştirmesi
 
-| Test ID | Kural | Senaryo | Gereksinim | Beklenen | Gerçekleşen | Sonuç |
-|---------|-------|---------|------------|----------|-------------|-------|
-| DT-01 | K1 | İki aktif hesap arasında transfer | R-4.6, R-4.7 | Kabul | Kabul | PASS |
-| DT-02 | K2 | Kaynak dondurulmuş | R-4.3 | Ret | Ret | PASS |
-| DT-03 | K3 | Hedef dondurulmuş | R-4.3 | Ret | İstisna oluşmadı | FAIL (H-05) |
-| DT-04 | K4 | Aynı hesaba transfer | R-4.4 | Ret | İstisna oluşmadı | FAIL (H-06) |
-| DT-05 | K5 | Sıfır TL transfer | R-4.1 | Ret | Ret | PASS |
-| DT-06 | K6 | Yetersiz bakiye | R-4.5 | Ret | Ret | PASS |
-| DT-07 | K7 | Bakiyenin tamamının transferi | R-4.5 | Kabul | Kabul | PASS |
-| DT-08 | K8 | Kaynak hesap mevcut değil | R-4.2 | Ret | Ret | PASS |
-| DT-09 | K9 | Hedef hesap mevcut değil | R-4.2 | Ret | Ret | PASS |
-| DT-10 | K2 | Kaynak hesap kapalı | R-4.3 | Ret | Ret | PASS |
-| DT-11 | K3 | Hedef hesap kapalı | R-4.3 | Ret | İstisna oluşmadı | FAIL (H-05) |
-| DT-12 | K5 | Negatif tutarda transfer | R-4.1 | Ret | Ret | PASS |
-| DT-13 | K1 | Günlük çekim limitinden fazla transfer | R-4.8 | Kabul | Kabul | PASS |
-| DT-14 | K1 | Transferin günlük çekim limitini etkilememesi | R-4.8 | Kabul | Kabul | PASS |
-| DT-15 | STANDARD başarısız çekimin limiti etkilememesi | Kabul | Kabul | PASS |
-| DT-16 | PREMIUM başarısız çekimin limiti etkilememesi | Kabul | Kabul | PASS |
+Test sınıfı: `AccountServiceBlackBoxTest`
+
+| Test ID | Test Metodu |
+|---|---|
+| DT-01 | transfer_ikisiDeAktif_basarili |
+| DT-02 | transfer_kaynakDondurulmus_reddedilmeli |
+| DT-03 | transfer_hedefDondurulmus_reddedilmeli |
+| DT-04 | transfer_ayniHesap_reddedilmeli |
+| DT-05 | transfer_sifirTutar_reddedilmeli |
+| DT-06 | transfer_yetersizBakiye_reddedilmeli |
+| DT-07 | transfer_tamBakiye_basarili |
+| DT-08 | transfer_kaynakBulunamadi_reddedilmeli |
+| DT-09 | transfer_hedefBulunamadi_reddedilmeli |
+| DT-10 | transfer_kaynakKapali_reddedilmeli |
+| DT-11 | transfer_hedefKapali_reddedilmeli |
+| DT-12 | transfer_negatifTutar_reddedilmeli |
+| DT-13 | transfer_gunlukCekimLimitindenFazla_basarili |
+| DT-14 | transfer_gunlukCekimLimitiniEtkilememeli |
+| DT-15 | limit_standartBasarisizCekimLimitiEtkilememeli |
+| DT-16 | limit_premiumBasarisizCekimLimitiEtkilememeli |
 
 Her iki test de başarılı olmuştur. Reddedilen para çekme
 işlemlerinin günlük çekim limitini tüketmediği doğrulanmıştır.
@@ -375,6 +440,24 @@ bakiye ve durum doğrulamaları çalışmamıştır.
 [Ayrıntılı test çıktısı](test-sonuclari/st-durum-gecis-testleri.txt)
 
 
+#### Test ID ve Metot Eşleştirmesi
+
+Test sınıfı: `AccountServiceBlackBoxTest`
+
+| Test ID | Test Metodu |
+|---|---|
+| ST-01 | hesap_aktiftenDonduruldu |
+| ST-02 | hesap_aktifkenDondurmaKaldirilamaz |
+| ST-03 | hesap_aktiftenKapali |
+| ST-04 | hesap_aktifBakiyeliHesapKapatilamaz |
+| ST-05 | hesap_dondurulmusHesapTekrarDondurulamaz |
+| ST-06 | hesap_donduruldutanAktife |
+| ST-07 | hesap_dondurulmusHesapKapatma_bakiyeSifirsa |
+| ST-08 | hesap_dondurulmusBakiyeliHesapKapatilamaz |
+| ST-09 | hesap_kapaliHesapDondurulamaz |
+| ST-10 | hesap_kapaliHesapYenidenAcilamaz |
+| ST-11 | hesap_kapaliHesapTekrarKapatilamaz |
+
 ### 2.5 Kara Kutu Testlerinin Genel Değerlendirmesi
 
 H-02 kapsamında tespit edilen başarısız işlem kayıtlarının
@@ -385,16 +468,13 @@ ayrıştırılmıştır. Bu amaçla 11 bağımsız test eklenmiştir.
 normal testlerde; FAILED işlem kaydının doğrulanması ise
 ayrı hata etiketli testlerde gerçekleştirilmiştir.
 
-| Ölçüt | Sonuç |
-|---|---:|
-| Toplam kara kutu testi | 67 |
-| Başarılı normal test | 45 |
-| Hata etiketli test | 22 |
-| Assertion başarısızlığı | 19 |
-| Beklenmeyen istisna | 3 |
-| Atlanan test | 0 |
-| Tespit edilen farklı hata | 8 |
-
+| Test Tekniği | Toplam | Başarılı | Başarısız |
+|---|---:|---:|---:|
+| Denklik sınıfı (EP) | 8 | 4 | 4 |
+| Sınır değer analizi (BVA) | 32 | 20 | 12 |
+| Karar tablosu (DT) | 16 | 13 | 3 |
+| Durum geçişi (ST) | 11 | 8 | 3 |
+| **Toplam** | **67** | **45** | **22** |
 Bu düzenleme sonucunda mevcut hata bulguları korunmuş,
 testlerin bağımsızlığı ve gereksinim izlenebilirliği
 iyileştirilmiştir.
@@ -416,14 +496,13 @@ yapılmamıştır.
 Kod kapsamı ölçümleri JaCoCo 0.8.12 kullanılarak gerçekleştirilmiştir.
 Normal testler ve hata etiketli testlerin kapsam verileri birlikte
 değerlendirilmiştir.
-
-| Kapsam Ölçütü | Başlangıç | Nihai Sonuç |
-|---|---:|---:|
-| Service Branch Coverage | %79 | %100 |
-| Service Instruction Coverage | %87 | %100 |
-| Service Line Coverage | - | %100 |
-| Proje Geneli Branch Coverage | %75 | %96 |
-| Proje Geneli Instruction Coverage | %58 | %66 |
+| Kapsam Ölçütü | Başlangıç | Kara ve Beyaz Kutu Sonrası | Tüm Testler Sonrası |
+|---|---:|---:|---:|
+| Service Branch Coverage | %79 | %100 | %100 |
+| Service Instruction Coverage | %87 | %100 | %100 |
+| Service Line Coverage | - | %100 | %100 |
+| Proje Geneli Branch Coverage | %75 | %96 | %96 |
+| Proje Geneli Instruction Coverage | %58 | %66 | %89 |
 
 | Sınıf | Kapsanan Dal | Kapsanmayan Dal | Dal Kapsamı | Satır Kapsamı |
 |---|---:|---:|---:|---:|
@@ -486,16 +565,6 @@ kapsandığı anlamına gelmemektedir.
 Başarısız olan altı beyaz kutu testi @Tag("hata") ile
 işaretlenmiştir.
 
-Kara kutu ve beyaz kutu testlerinin birlikte çalıştırılması
-sonucunda:
-
-- Toplam test sayısı: 84
-- Başarılı normal test sayısı: 56
-- Hata etiketli test sayısı: 28
-- Normal test çalıştırması: BUILD SUCCESS
-- Hata etiketli test çalıştırması: BUILD FAILURE
-- Assertion failure sayısı: 25
-- Beklenmeyen istisna sayısı: 3
 
 Beyaz kutu testleri sonucunda H-09, H-10, H-11 ve H-12
 hataları doğrulanmıştır.
@@ -543,6 +612,56 @@ başarısız testler bulunmaktadır.
 - [JaCoCo CSV raporu](kapsama/jacoco.csv)
 - [Normal test sonuçları](test-sonuclari/whitebox-normal-testler.txt)
 - [Hata etiketli test sonuçları](test-sonuclari/whitebox-hata-testleri.txt)
+
+
+### 3.6. Nihai Regresyon ve Kod Kapsamı Sonuçları
+
+| Test Tekniği | Toplam | Başarılı | Başarısız |
+|---|---:|---:|---:|
+| Kara Kutu | 67 | 45 | 22 |
+| Beyaz Kutu | 28 | 22 | 6 |
+| TDD | 5 | 5 | 0 |
+| BDD | 29 | 18 | 11 |
+| API Entegrasyon | 54 | 41 | 13 |
+| **Toplam** | **183** | **131** | **52** |
+
+Normal test çalıştırması:
+
+    Tests run: 131, Failures: 0, Errors: 0, Skipped: 0
+    BUILD SUCCESS
+
+Hata etiketli test çalıştırması:
+
+    Tests run: 52, Failures: 47, Errors: 5, Skipped: 0
+    BUILD FAILURE
+
+Hata etiketli testlerin başarısız olması beklenen bir sonuçtur.
+
+| Nihai Kapsam Ölçütü | Sonuç |
+|---|---:|
+| Service Instruction Coverage | %100 |
+| Service Branch Coverage | %100 |
+| Controller Instruction Coverage | %100 |
+| Controller Branch Coverage | %100 |
+| Proje Geneli Instruction Coverage | %89 |
+| Proje Geneli Branch Coverage | %96 |
+| Kapsanan karar dalı | 52/54 |
+| Service kapsanan satır | 122/122 |
+| Service kapsanan metot | 27/27 |
+| Analiz edilen sınıf | 20 |
+
+Servis katmanında hedeflenen minimum %80 dal kapsamı
+aşılarak %100 dal kapsamı elde edilmiştir.
+
+Proje genelinde kapsanmayan iki karar dalı exception
+paketinde bulunmaktadır.
+
+**Test çıktıları:**
+
+- [Nihai normal testler](test-sonuclari/final-normal-testler.txt)
+- [Nihai hata testleri](test-sonuclari/final-hata-testleri.txt)
+- [Nihai JaCoCo CSV raporu](kapsama/jacoco.csv)
+
 
 ## 4. TDD Uygulaması
 
@@ -1467,13 +1586,101 @@ Canlı sunucuya ait özel erişim bilgileri güvenlik nedeniyle proje deposuna e
 
 
 ## 7. Performans Testi Sonuçları
-(JMeter raporu özeti, grafik)
+### 7.1. Test Ortamı ve Kullanılan Araçlar
 
-| Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
-|---------|------------------|------------------------|----------|-----------------------|--------|
-| | | | | | |
+Performans testleri Apache JMeter 5.6.3 kullanılarak öğretim elemanı tarafından sağlanan canlı BankAccount API sunucusunda gerçekleştirilmiştir. Testler, grafik arayüzünün performans ölçümlerini etkilememesi amacıyla CLI (Non-GUI) modunda çalıştırılmıştır.
 
----
+### 7.2. Yük Testi Senaryosu
+
+Eşzamanlı kullanıcıların aynı banka hesabına para yatırması ve hesap bakiyesini sorgulaması senaryosu uygulanmıştır.
+
+| Parametre | Değer |
+|---|---|
+| Sanal kullanıcı sayısı | 50 |
+| Ramp-up süresi | 5 saniye |
+| Planlanan test süresi | 60 saniye |
+| Döngü sayısı | Sonsuz (süre sınırlı) |
+| Hesap türü | STANDARD |
+| Başlangıç bakiyesi | 1.000 TL |
+| Her işlemde yatırılan tutar | 10 TL |
+| Para yatırma endpoint'i | POST /api/accounts/{accountNumber}/deposit |
+| Bakiye sorgulama endpoint'i | GET /api/accounts/{accountNumber} |
+| Response Assertion | HTTP 200 |
+| Çalıştırma yöntemi | Non-GUI |
+
+Canlı sunucu erişim kodu ve hesap numarası JMeter'a çalışma zamanında parametre olarak verilmiştir.
+
+Test planı: [bankaccount-yuk-testi.jmx](../performans/bankaccount-yuk-testi.jmx)
+
+### 7.3. Performans Testi Sonuçları
+
+Aynı test planı kullanılarak iki ayrı yük testi gerçekleştirilmiştir. İlk test performans ölçümleri, ikinci test ise performans ölçümlerinin tekrarlanması ve bakiye tutarlılığının doğrulanması amacıyla kullanılmıştır.
+
+| Ölçüt | Birinci Test | İkinci Test |
+|---|---:|---:|
+| Sanal kullanıcı sayısı | 50 | 50 |
+| Planlanan süre | 60 sn | 60 sn |
+| Gerçekleşen süre | 60 sn | 69 sn |
+| Toplam HTTP isteği | 25.898 | 6.226 |
+| Başarılı para yatırma | 12.963 | 3.125 |
+| Başarılı bakiye sorgulama | 12.935 | 3.101 |
+| Başarısız HTTP isteği | 0 | 0 |
+| Ortalama yanıt süresi | 111,15 ms | 466 ms |
+| P90 yanıt süresi | 123 ms | 1.000 ms |
+| Minimum yanıt süresi | 96 ms | 158 ms |
+| Maksimum yanıt süresi | 1.881 ms | 26.883 ms |
+| Throughput | 431,79 istek/sn | 90,2 istek/sn |
+| HTTP hata oranı | %0 | %0 |
+
+Birinci testin ortalama yanıt süresi ve throughput değerleri JMeter HTML Dashboard üzerinden, ikinci testin ilgili değerleri JMeter CLI çıktısından alınmıştır. P90 değerleri CSV dosyalarındaki yanıt süreleri sıralanarak hesaplanmıştır.
+
+![JMeter performans testi sonuçları](img/jmeter-performans-sonuclari.png)
+
+### 7.4. Bakiye Tutarlılığı Kontrolü
+
+Birinci yük testinin ardından canlı sunucu oturumunun süresi dolduğu için ilgili hesabın son bakiyesi doğrulanamamıştır. Bu nedenle yeni bir hesap oluşturularak ikinci yük testi gerçekleştirilmiştir.
+
+İkinci testte bütün HTTP istekleri başarılı olmasına rağmen hesap bakiyesinin beklenen değerle uyuşmadığı tespit edilmiştir.
+
+| Ölçüt | Değer |
+|---|---:|
+| Başlangıç bakiyesi | 1.000 TL |
+| Başarılı para yatırma sayısı | 3.125 |
+| Her işlemde yatırılan tutar | 10 TL |
+| Toplam yatırılan tutar | 31.250 TL |
+| Beklenen son bakiye | 32.250 TL |
+| Gerçekleşen son bakiye | 28.950 TL |
+| Bakiye farkı | 3.300 TL |
+| Tutarlılık testi sonucu | FAILED |
+| Hata numarası | H-14 |
+| Etki seviyesi | Kritik |
+
+Beklenen bakiye = Başlangıç bakiyesi + (Başarılı yatırma sayısı × İşlem tutarı)
+
+Beklenen bakiye = 1.000 + (3.125 × 10) = 32.250 TL
+
+Bakiye kaybı = 32.250 - 28.950 = 3.300 TL
+
+![JMeter bakiye tutarlılığı kontrolü](img/jmeter-bakiye-tutarliligi.png)
+
+### 7.5. Performans Sonuçlarının Değerlendirilmesi
+
+Her iki yük testinde de HTTP hata oranı %0 olarak ölçülmüştür. Bununla birlikte ikinci testte ortalama yanıt süresi ve P90 değerinin yükseldiği, throughput değerinin ise düştüğü gözlemlenmiştir.
+
+Canlı sunucunun kaynak kullanımı ve ağ koşulları ölçülmediğinden performans farklılığının kesin nedeni belirlenememiştir.
+
+İkinci testte 3.300 TL tutarında bakiye kaybı tespit edilmiştir. Bu sonuç, HTTP isteklerinin başarılı olmasının uygulamanın işlevsel doğruluğunu tek başına garanti etmediğini göstermektedir.
+
+Gözlemlenen hata, eşzamanlı güncelleme kaybı (Lost Update) problemiyle uyumludur. Canlı sunucunun kaynak kodu ve işlem izolasyonu incelenmediğinden kesin teknik kök neden doğrulanamamıştır.
+
+### 7.6. Test Çıktıları
+
+- [JMeter test planı](../performans/bankaccount-yuk-testi.jmx)
+- [Birinci yük testi CSV sonuçları](../performans/sonuclar/yuk-testi.csv)
+- [İkinci yük testi CSV sonuçları](../performans/sonuclar/tutarlilik-testi.csv)
+- [Birinci yük testi HTML raporu](../performans/sonuclar/html-rapor/index.html)
+- [İkinci yük testi HTML raporu](../performans/sonuclar/tutarlilik-html-rapor/index.html)
+
 
 ## 8. CI/CD Pipeline
 (GitHub Actions ekran görüntüsü)
@@ -1496,6 +1703,8 @@ Canlı sunucuya ait özel erişim bilgileri güvenlik nedeniyle proje deposuna e
 | H-11 | Aylık faiz hesaplamasında tam sayı işlemleri nedeniyle hassasiyet kaybı | Beyaz kutu, BDD, API / Entegrasyon | Kritik |
 | H-12 | Önceki gün yapılan para çekme işlemlerinin günlük limite dahil edilmesi | Beyaz kutu | Orta |
 | H-13 | Bulunmayan hesap sorgusunda HTTP 404 yerine HTTP 200 döndürülmesi | API / Entegrasyon | Orta |
+| H-14 | Eşzamanlı para yatırma işlemlerinde bakiye kaybı | JMeter performans ve eşzamanlılık testi | Kritik |
+
 
 BDD/Cucumber testleriyle daha önce belirlenen dokuz farklı
 hata bulgusu yeniden doğrulanmıştır.
@@ -1657,10 +1866,7 @@ henüz doğrulanmamıştır.
 - **Beklenen davranış:** Yalnızca ACTIVE hesaplar dondurulabilmeli, FROZEN hesaba uygulanan dondurma işlemi reddedilmelidir.
 - **Gerçekleşen davranış:** Beklenen istisna oluşmamıştır.
 - **Etki seviyesi:** Yüksek. Hesap durum geçiş kuralları ihlal edilmektedir.
-| H-09 | Negatif başlangıç bakiyesinin reddedilmemesi | Beyaz Kutu | Yüksek |
-| H-10 | Para çekme işleminde hesap durumunun kontrol edilmemesi | Beyaz Kutu | Yüksek |
-| H-11 | Faiz hesaplamasında ondalık hassasiyet kaybı | Beyaz Kutu | Yüksek |
-| H-12 | Önceki günün çekimlerinin günlük limite dahil edilmesi | Beyaz Kutu | Yüksek |
+
 
 
 
@@ -1890,6 +2096,48 @@ herhangi bir hata düzeltmesi yapılmamıştır.
 
 **Durum:** Doğrulandı.
 
+### H-14 — Eşzamanlı Para Yatırma İşlemlerinde Bakiye Kaybı
+
+- **İlgili gereksinim:** R-2 — Para Yatırma (yatırılan tutarın hesap bakiyesine eklenmesi).
+- **Test tekniği:** Performans testi ve eşzamanlılık kontrolü.
+- **Kullanılan araç:** Apache JMeter 5.6.3 ve Postman.
+- **Etki seviyesi:** Kritik.
+- **Test planı:** bankaccount-yuk-testi.jmx
+
+**Hatayı yeniden oluşturma adımları:**
+
+1. Başlangıç bakiyesi 1.000 TL olan STANDARD türünde aktif bir hesap oluşturulur.
+2. JMeter üzerinde 50 eşzamanlı kullanıcı tanımlanır.
+3. Kullanıcılar 60 saniye boyunca aynı hesaba 10 TL yatırma ve bakiye sorgulama işlemleri gerçekleştirir.
+4. Başarılı para yatırma işlemlerinin sayısı CSV sonuç dosyasından hesaplanır.
+5. Postman üzerinden hesabın son bakiyesi sorgulanır.
+6. Beklenen bakiye ile gerçekleşen bakiye karşılaştırılır.
+
+**Beklenen davranış:**
+
+Başarılı olarak gerçekleştirilen bütün para yatırma işlemlerinin hesap bakiyesine eksiksiz yansıması ve son bakiyenin 32.250 TL olması beklenmektedir.
+
+**Gerçekleşen davranış:**
+
+3.125 para yatırma işleminin tamamı başarılı olarak raporlanmasına rağmen son bakiye 28.950 TL olarak ölçülmüştür. Beklenen ve gerçekleşen bakiye arasında 3.300 TL fark bulunmaktadır.
+
+**Olası teknik neden:**
+
+Eşzamanlı işlemler sırasında aynı hesap bakiyesinin birden fazla işlem tarafından okunması ve güncellenmesi sonucunda güncelleme kaybı (Lost Update) oluşmuş olabilir. Kesin kök neden canlı sunucunun kaynak koduna erişilmediği için doğrulanamamıştır.
+
+**Çözüm önerisi:**
+
+Atomik bakiye güncelleme işlemleri, optimistic locking veya pessimistic locking yöntemleri değerlendirilerek eşzamanlı işlemlerde veri tutarlılığı sağlanmalıdır.
+
+**Etki:**
+
+Finansal veri tutarlılığının bozulmasına ve doğrudan para kaybına neden olduğu için kritik seviyede sınıflandırılmıştır.
+
+**Kanıtlar:**
+
+- [JMeter test sonuçları](../performans/sonuclar/tutarlilik-testi.csv)
+- [Gerçek bakiye sorgulaması](img/jmeter-bakiye-tutarliligi.png)
+
 
 
 
@@ -1909,3 +2157,80 @@ herhangi bir hata düzeltmesi yapılmamıştır.
 - [BVA testleri](test-sonuclari/bva-yatirma-testleri.txt)
 
 ## 10. Sonuç ve Değerlendirme
+
+BankAccount API uygulaması, proje kapsamında farklı yazılım
+doğrulama ve sınama teknikleri kullanılarak değerlendirilmiştir.
+
+Statik test, kara kutu testi, beyaz kutu testi, test güdümlü
+geliştirme (TDD), davranış güdümlü geliştirme (BDD), API
+entegrasyon testi ve performans testi uygulanmıştır.
+
+### Genel Test Sonuçları
+
+| Test Tekniği | Toplam | Başarılı | Başarısız |
+|---|---:|---:|---:|
+| Kara Kutu | 67 | 45 | 22 |
+| Beyaz Kutu | 28 | 22 | 6 |
+| TDD | 5 | 5 | 0 |
+| BDD | 29 | 18 | 11 |
+| API Entegrasyon | 54 | 41 | 13 |
+| **Toplam** | **183** | **131** | **52** |
+
+Normal testlerin tamamı başarıyla sonuçlanmıştır.
+Hata etiketli 52 test ise uygulamadaki mevcut hataları
+başarıyla ortaya çıkarmıştır.
+
+### Kod Kapsamı ve Statik Analiz
+
+- Servis katmanı dal kapsamı: %100
+- Servis katmanı komut kapsamı: %100
+- Controller katmanı dal kapsamı: %100
+- Controller katmanı komut kapsamı: %100
+- Proje geneli dal kapsamı: %96
+- Proje geneli komut kapsamı: %89
+- Checkstyle ihlal sayısı: 0
+
+Servis katmanı için belirlenen minimum %80 dal kapsamı
+hedefi aşılmıştır.
+
+### Tespit Edilen Hataların Dağılımı
+
+| Etki Seviyesi | Hata Sayısı |
+|---|---:|
+| Kritik | 2 |
+| Yüksek | 6 |
+| Orta | 5 |
+| Düşük | 1 |
+| **Toplam** | **14** |
+
+### Performans ve Veri Tutarlılığı
+
+JMeter ile 50 eşzamanlı kullanıcı kullanılarak yük testleri
+gerçekleştirilmiştir.
+
+İlk yük testinde 25.898 HTTP isteği gerçekleştirilmiş ve
+HTTP hata oranı %0 olarak ölçülmüştür.
+
+İkinci yük testinde 6.226 HTTP isteği gerçekleştirilmiş
+ve HTTP hata oranı yine %0 olarak ölçülmüştür. Ancak
+beklenen hesap bakiyesi ile gerçekleşen hesap bakiyesi
+arasında 3.300 TL fark tespit edilmiştir.
+
+Bu sonuç, HTTP isteklerinin başarılı olmasının tek başına
+finansal veri tutarlılığını garanti etmediğini göstermektedir.
+
+### Genel Değerlendirme
+
+Farklı test tekniklerinin birlikte kullanılması, uygulamanın
+işlevsel davranışlarının, sınır değerlerinin, durum
+geçişlerinin, kod kapsamının ve eşzamanlı işlem
+davranışlarının değerlendirilmesini sağlamıştır.
+
+Tespit edilen 14 farklı hata, ilgili gereksinimler ve test
+kanıtları ile raporlanmıştır.
+
+Özellikle finansal hesaplama ve eşzamanlı bakiye güncelleme
+hatalarının öncelikli olarak giderilmesi önerilmektedir.
+
+Uygulamadaki mevcut hatalar proje kuralları gereği
+düzeltilmemiş, testler aracılığıyla belgelenmiştir.

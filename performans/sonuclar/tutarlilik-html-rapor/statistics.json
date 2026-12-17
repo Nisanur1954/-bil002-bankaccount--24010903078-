@@ -1,0 +1,50 @@
+{
+  "Para Yatirma" : {
+    "transaction" : "Para Yatirma",
+    "sampleCount" : 3125,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 479.65696000000077,
+    "medianResTime" : 313.0,
+    "minResTime" : 158.0,
+    "maxResTime" : 26883.0,
+    "pct1ResTime" : 1013.0,
+    "pct2ResTime" : 1208.5999999999985,
+    "pct3ResTime" : 2011.019999999995,
+    "throughput" : 45.40105475730412,
+    "receivedKBytesPerSec" : 36.399274127936536,
+    "sentKBytesPerSec" : 11.039904916571022
+  },
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 6226,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 466.0942820430462,
+    "medianResTime" : 310.0,
+    "minResTime" : 158.0,
+    "maxResTime" : 26883.0,
+    "pct1ResTime" : 1000.3000000000002,
+    "pct2ResTime" : 1190.6499999999996,
+    "pct3ResTime" : 1973.0,
+    "throughput" : 90.45342941407215,
+    "receivedKBytesPerSec" : 72.38966919429473,
+    "sentKBytesPerSec" : 19.751203922469525
+  },
+  "Bakiye Sorgulama" : {
+    "transaction" : "Bakiye Sorgulama",
+    "sampleCount" : 3101,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 452.42663656884883,
+    "medianResTime" : 307.0,
+    "minResTime" : 160.0,
+    "maxResTime" : 7926.0,
+    "pct1ResTime" : 988.4000000000005,
+    "pct2ResTime" : 1180.8999999999996,
+    "pct3ResTime" : 1864.4400000000005,
+    "throughput" : 51.77739560201032,
+    "receivedKBytesPerSec" : 41.36272366152677,
+    "sentKBytesPerSec" : 10.011644852732465
+  }
+}
