@@ -1683,7 +1683,104 @@ Gözlemlenen hata, eşzamanlı güncelleme kaybı (Lost Update) problemiyle uyum
 
 
 ## 8. CI/CD Pipeline
-(GitHub Actions ekran görüntüsü)
+### 8.1. CI/CD Yapılandırması
+
+Proje kapsamında sürekli entegrasyon işlemleri GitHub Actions
+kullanılarak gerçekleştirilmiştir.
+
+Pipeline yapılandırması `.github/workflows/ci.yml` dosyasında
+bulunmaktadır. Pipeline, main ve develop dallarına yapılan
+push ve pull request işlemlerinde otomatik olarak tetiklenmektedir.
+
+| Yapılandırma | Kullanılan Değer |
+|---|---|
+| CI/CD aracı | GitHub Actions |
+| Pipeline adı | BIL002 CI Pipeline |
+| Çalışma ortamı | Ubuntu Latest |
+| Java sürümü | Java 17 (Temurin) |
+| Derleme aracı | Maven |
+| Statik analiz | Checkstyle |
+| Kod kapsamı | JaCoCo |
+| Test raporlama | Surefire ve Cucumber |
+
+### 8.2. Pipeline Aşamaları
+
+| Sıra | Aşama | Açıklama |
+|---:|---|---|
+| 1 | Checkout | Kaynak kodun alınması |
+| 2 | Java kurulumu | Java 17 ortamının hazırlanması |
+| 3 | Maven Cache | Maven bağımlılıklarının önbelleğe alınması |
+| 4 | Checkstyle | Kod standartlarının denetlenmesi |
+| 5 | Derleme | Projenin derlenmesi |
+| 6 | Normal testler | Hata etiketi bulunmayan testlerin çalıştırılması |
+| 7 | Test sonuçlarının ayrılması | Normal test raporlarının saklanması |
+| 8 | Hata testleri | Hata etiketli testlerin çalıştırılması |
+| 9 | Hata özeti | Başarısız hata testlerinin raporlanması |
+| 10 | JaCoCo | Kod kapsamı raporunun oluşturulması |
+| 11 | Artifact yükleme | JaCoCo, Surefire ve Checkstyle raporlarının yüklenmesi |
+
+### 8.3. Normal ve Hata Etiketli Testlerin Ayrılması
+
+Normal testler aşağıdaki komut ile çalıştırılmaktadır:
+
+    mvn -B test -DexcludedGroups=hata
+
+Uygulamadaki mevcut hataları ortaya çıkaran testler ise
+aşağıdaki komut ile ayrı olarak çalıştırılmaktadır:
+
+    mvn -B test -Dgroups=hata
+
+Hata etiketli testlerin başarısız olması beklenen bir durumdur.
+Bu nedenle ilgili pipeline adımında `continue-on-error: true`
+yapılandırması kullanılmıştır.
+
+Böylece normal testlerin başarısız olması pipeline sonucunu
+olumsuz etkilerken, mevcut hataları ortaya çıkaran testlerin
+başarısız olması pipeline'ın başarısız olmasına neden olmaz.
+
+### 8.4. Pipeline Çalıştırma Sonuçları
+
+| Ölçüt | Sonuç |
+|---|---|
+| Pipeline | BIL002 CI Pipeline #12 |
+| Branch | main |
+| Commit | 2d1dca9 |
+| Çalıştırma tarihi | 18.12.2026 |
+| Çalıştırma süresi | 1 dakika 11 saniye |
+| Pipeline sonucu | SUCCESS |
+
+Nihai yerel test çalıştırmalarında elde edilen sonuçlar:
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Toplam test sayısı | 183 |
+| Başarılı normal testler | 131 |
+| Hatayı ortaya çıkaran testler | 52 |
+| Normal testlerde başarısızlık | 0 |
+| Checkstyle ihlal sayısı | 0 |
+| Servis katmanı dal kapsamı | %100 |
+| Proje geneli dal kapsamı | %96 |
+| Proje geneli komut kapsamı | %89 |
+
+### 8.5. Otomatik Raporlama
+
+Pipeline yapılandırmasında aşağıdaki raporların artifact
+olarak yüklenmesi sağlanmaktadır:
+
+- `jacoco-report`: Kod kapsamı raporları.
+- `surefire-reports`: Normal ve hata etiketli test sonuçları.
+- `checkstyle-report`: Statik kod analizi raporu.
+
+### 8.6. CI/CD Kanıtları
+
+GitHub Actions üzerinde main dalına yapılan son commit
+sonrasında pipeline başarılı olarak tamamlanmıştır.
+
+![GitHub Actions başarılı pipeline](img/ci-pipeline-sonucu.png)
+
+**GitHub Actions bağlantısı:**
+
+https://github.com/Nisanur1954/-bil002-bankaccount--24010903078-/actions
 
 
 ## 9. Bulunan Hatalar
