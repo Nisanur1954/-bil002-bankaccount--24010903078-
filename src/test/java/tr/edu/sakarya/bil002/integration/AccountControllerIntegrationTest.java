@@ -22,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.http.MediaType;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
@@ -623,5 +624,12 @@ class AccountControllerIntegrationTest {
                 .andExpect(jsonPath("$.error").value(beklenen.getReasonPhrase()))
                 .andExpect(jsonPath("$.message").isNotEmpty())
                 .andExpect(jsonPath("$.path").value(yol));
+    }
+
+    @Test
+    void getAllAccounts_desteklenmeyenFormat_406Donmeli() throws Exception {
+        mockMvc.perform(get("/api/accounts")
+                .accept(MediaType.APPLICATION_XML))
+                .andExpect(status().isNotAcceptable());
     }
 }
